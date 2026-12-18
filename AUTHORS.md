@@ -1,7 +1,7 @@
 # Authors & Contributors
 
 ## Project Owner & Maintainer
-- **Kunal Choudhary** (GitHub: [@kunnnn21](https://github.com/kunnnn21) · Email: `kunalknw21@gmail.com`)
+- **Kunal Choudhary** (GitHub: [@kunnnn21](https://github.com/kunnnn21) · Email: `npcknw@gmail.com`)
   - **Role:** Project Owner, Lead Developer & Maintainer
 
 The **Lost & Found Digital Notice Board** was conceived, architected, and built by **Kunal Choudhary** as an end-to-end community utility designed to replace scattered paper flyers and noisy group chats with a fast, searchable, and privacy-conscious digital bulletin system. Every layer of the repository—from database provisioning and real-time event streaming to responsive UI design and deployment automation—was crafted to work cleanly out of the box for campuses, parks, libraries, transit hubs, and shared workspaces.
