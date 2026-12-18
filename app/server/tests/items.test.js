@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createApp } from '../src/app.js';
 import { createAuthService } from '../src/services/authService.js';
 
@@ -410,10 +413,17 @@ test('Full workflow: alerts, report, filter, search ("Keys"), contact, claim, un
 
 
 test('serveStatic serves built frontend index.html on non-API routes when enabled', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lf-static-'));
+  fs.writeFileSync(
+    path.join(tempDir, 'index.html'),
+    '<!doctype html><html><body><div id="root"></div></body></html>'
+  );
+
   const repo = createInMemoryRepository();
   const { baseUrl, close } = await startTestServer({
     itemRepository: repo,
     serveStatic: true,
+    staticDir: tempDir,
   });
 
   try {
@@ -428,5 +438,6 @@ test('serveStatic serves built frontend index.html on non-API routes when enable
     assert.equal(health.ok, true);
   } finally {
     await close();
+    fs.rmSync(tempDir, { recursive: true, force: true });
   }
 });

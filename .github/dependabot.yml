@@ -4,15 +4,40 @@ updates:
     directory: "/app"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 3
+    groups:
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: "npm"
     directory: "/app/server"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 3
+    groups:
+      server-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Major SDK/framework jumps require manual code migration
+      - dependency-name: "node-appwrite"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "express"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: "npm"
     directory: "/app/client"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 3
+    groups:
+      client-minor-patch:
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 2
+    groups:
+      actions-all:
+        patterns: ["*"]

@@ -19,6 +19,7 @@ export function createApp({
   missingAppwriteKeys = [],
   clientOrigin = 'http://localhost:5173',
   serveStatic = process.env.SERVE_STATIC === 'true',
+  staticDir = path.resolve(__dirname, '../../client/dist'),
 }) {
   const app = express();
 
@@ -76,10 +77,9 @@ export function createApp({
 
   // Optional single-server static frontend serving (used by Docker / single-host deploys)
   if (serveStatic) {
-    const clientDistDir = path.resolve(__dirname, '../../client/dist');
-    const indexHtmlPath = path.join(clientDistDir, 'index.html');
+    const indexHtmlPath = path.join(staticDir, 'index.html');
     if (fs.existsSync(indexHtmlPath)) {
-      app.use(express.static(clientDistDir));
+      app.use(express.static(staticDir));
       app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
         res.sendFile(indexHtmlPath);
       });

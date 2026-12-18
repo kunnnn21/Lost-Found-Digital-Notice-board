@@ -36,8 +36,8 @@ jobs:
       - name: Check setup script syntax
         run: node --check server/scripts/setupAppwrite.js
 
-      - name: Run server API tests
-        run: npm test
-
       - name: Build React frontend
         run: npm run build
+
+      - name: Run server API tests
+        run: npm test
