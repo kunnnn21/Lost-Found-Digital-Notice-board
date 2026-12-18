@@ -1,12 +1,16 @@
 # Lost & Found Digital Notice Board
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/kunnnn21/Lost-Found-Digital-Notice-board/actions/workflows/ci.yml/badge.svg)](https://github.com/kunnnn21/Lost-Found-Digital-Notice-board/actions/workflows/ci.yml)
+[![Pages](https://github.com/kunnnn21/Lost-Found-Digital-Notice-board/actions/workflows/pages.yml/badge.svg)](https://kunnnn21.github.io/Lost-Found-Digital-Notice-board/)
 
-A full-stack, real-time **Lost & Found Digital Notice Board** built with **React (Vite)**, **Node.js + Express**, and **Appwrite** (Databases, Storage, and Account Auth).
+A full-stack, real-time **Lost & Found Digital Notice Board** built with **React (Vite)**, **Node.js + Express**, and **Appwrite** (Databases, Storage, Teams, and Account Auth) — supporting both a standalone **Direct Appwrite Web SDK** mode (for GitHub Pages) and an **Express REST API** mode.
+
+**Live Demo:** **[https://kunnnn21.github.io/Lost-Found-Digital-Notice-board/](https://kunnnn21.github.io/Lost-Found-Digital-Notice-board/)**
 
 Traditional campus and neighborhood lost-and-found workflows rely on physical corkboards, scattered social posts, or manual spreadsheets—making it hard for owners to search active notices or know when an item has already been returned. This project replaces that friction with a centralized digital notice board where finders and owners can post lost or found belongings with photos, search instantly across item names and locations, subscribe to keyword alerts, and verify claims in one click.
 
-Designed for both personal browsers and shared public screens, the application pairs an intuitive multi-tab workspace (**Home**, **Lost Board**, **Claimed Items**, **Alerts & Desk**, and **Report Item**) with a distraction-free **Zen Mode** featuring a scannable QR code and real-time Server-Sent Events (SSE) updates. Privacy-masked contact relays keep personal email addresses protected, while optional Moderator Desk Mode tools allow staff to review 30-day-old notices, moderate posts, print QR flyers, and export records to CSV.
+Designed for both desktop and mobile browsers, the application pairs an intuitive multi-tab workspace (**Home**, **Lost Board**, **Claimed Items**, **All Notices**, **Alerts & Desk**, and **Report Item**) with **Grid / List** view toggles, full-size photo lightboxes, and real-time updates (via Appwrite WebSockets or Express SSE). Privacy-masked contact relays keep personal email addresses protected, while Appwrite **`managers`** team permissions restrict moderation, 30-day stale archiving, CSV exports, and notice deletion to authorized managers.
 
 > **Requirements:** See [REQUIREMENTS.md](REQUIREMENTS.md) for full runtime, Appwrite scope, environment variable, and package requirements.
 
@@ -26,14 +30,14 @@ Designed for both personal browsers and shared public screens, the application p
 
 ## Features
 - **Home Landing Page**: Outdoor & campus bulletin hero, live analytics (**Active**, **Claimed**, **Return Rate %**), clickable category breakdown, quick search, and latest notices.
-- **Multi-Tab Interface**: **Home**, **Lost Board**, **Claimed Items**, **All Notices**, **Alerts & Desk**, and **Report Item**, plus **Grid / List** view toggles and a **Light / Dark** theme toggle.
-- **Zen Mode**: Distraction-free full-screen display with a scannable **QR code**, live clock, and real-time sync.
+- **Multi-Tab Interface & Grid/List Toggle**: **Home**, **Lost Board**, **Claimed Items**, **All Notices** (full table view), **Alerts & Desk**, and **Report Item**, plus a **Grid / List** toggle and a **Light / Dark** theme toggle.
+- **Image Lightbox & Printable QR Flyers**: Click any photo for a full-size lightbox, or click the printer button on any active notice to generate a printable **Found / Lost Flyer** with a scannable QR code (`?q=...`).
 - **Report Item**: Post **Found** or **Lost** notices with **Category**, **Item Name**, **Location**, **Contact Email**, optional **Description**, and optional **Image** upload (stored in Appwrite Storage).
-- **Search & Filters**: Debounced Search API (`GET /api/items/search?q=...`) backed by Appwrite queries, plus category, notice type, and date (`Today`, `This Week`) filters.
+- **Search & Filters**: Debounced Search API (`GET /api/items/search?q=...` or Appwrite Queries) plus category, notice type, status, and date (`Today`, `This Week`) filters.
 - **Claim Verification & Undo**: Confirmation modal capturing claimer details, updating status from `"Lost"` to `"Claimed"`, plus an **Undo Claim** option on the Claimed Items tab.
 - **Privacy-Masked Contact Relay**: Public cards mask poster emails and provide a **Contact / Message** modal (`POST /api/items/:id/contact`) with optional SMTP delivery (`nodemailer`) and in-app activity logging.
-- **Keyword Alerts & Real-Time SSE**: Subscribe to keyword alerts (e.g., `"Keys"`), inspect the activity feed, and sync all open tabs automatically via Server-Sent Events (`/api/events`).
-- **Appwrite Auth & Moderator Desk Mode**: Sign up / sign in via Appwrite Account, unlock Desk Mode (`MODERATOR_PASSCODE`) to flag/approve or delete notices, and export all records as CSV.
+- **Keyword Alerts & Real-Time Sync**: Subscribe to keyword alerts (e.g., `"Keys"`), inspect the activity feed, and sync open tabs automatically via Appwrite WebSockets (standalone mode) or Server-Sent Events (`/api/events`).
+- **Appwrite Auth & Manager Access Control**: Sign up / sign in via Appwrite Account; only members of the Appwrite **`managers`** team (`Role.team('managers')`) can delete, flag/approve, archive 30+ day stale notices, delete alerts, or export records as CSV.
 
 ---
 
@@ -42,13 +46,15 @@ Designed for both personal browsers and shared public screens, the application p
 ├── app/
 │   ├── client/              # React + Vite frontend
 │   │   ├── src/
-│   │   │   ├── api/itemsApi.js
+│   │   │   ├── api/
+│   │   │   │   ├── directAppwrite.js
+│   │   │   │   └── itemsApi.js
 │   │   │   ├── components/
 │   │   │   │   ├── ActionModals.jsx
 │   │   │   │   ├── AlertsAndActivityTab.jsx
 │   │   │   │   ├── HomeLanding.jsx
 │   │   │   │   ├── ItemCard.jsx
-│   │   │   │   ├── KioskView.jsx
+│   │   │   │   ├── ItemListView.jsx
 │   │   │   │   └── ReportItemForm.jsx
 │   │   │   ├── App.jsx
 │   │   │   └── index.css
@@ -100,8 +106,10 @@ APPWRITE_API_KEY=your_server_api_key
 APPWRITE_DATABASE_ID=lost_and_found_db
 APPWRITE_COLLECTION_ID=lost_items
 APPWRITE_BUCKET_ID=lost_item_images
+APPWRITE_MANAGER_TEAM_ID=managers
 
-MODERATOR_PASSCODE=desk2026
+# Optional server-only passcode (leave empty to enforce Appwrite managers team only)
+MODERATOR_PASSCODE=
 ```
 
 ### 3. Provision Appwrite Schema & Storage
@@ -188,21 +196,22 @@ Open **`http://localhost:5173`** in your browser (`http://127.0.0.1:5173` if you
 
 ## API Reference
 - `GET /api/health` — Server, Appwrite, and SMTP configuration status
-- `GET /api/items` — List items (`?status=Lost|Claimed&category=...&postType=...&dateRange=all|today|week`)
+- `GET /api/items` — List items (`?status=Lost|Claimed|All&category=...&postType=...&dateRange=all|today|week`)
 - `GET /api/items/search?q=Keys` — Search Appwrite notices by keyword + filters
 - `GET /api/items/analytics` — Live active/claimed counts, return rate %, and category counts
-- `GET /api/items/export.csv` — Download CSV export *(requires Moderator token)*
+- `GET /api/items/export.csv` — Download CSV export *(requires Manager team or Moderator token)*
 - `POST /api/items` — Create a notice (`multipart/form-data` with optional `image`, or JSON)
 - `PATCH /api/items/:id/claim` — Mark an item `"Claimed"` with optional claimer metadata
 - `PATCH /api/items/:id/unclaim` — Restore a `"Claimed"` item to `"Lost"`
 - `POST /api/items/:id/contact` — Send a private message to the item's poster
-- `PATCH /api/items/:id/moderation` — Flag or approve a notice *(requires Moderator token)*
-- `DELETE /api/items/:id` — Delete a notice and its stored image *(requires Moderator token)*
+- `POST /api/items/archive-stale` — Archive unclaimed notices older than 30 days *(requires Manager access)*
+- `PATCH /api/items/:id/moderation` — Flag or approve a notice *(requires Manager access)*
+- `DELETE /api/items/:id` — Delete a notice and its stored image *(requires Manager access)*
 - `GET /api/images/:fileId` — Stream uploaded image from Appwrite Storage
-- `GET /api/alerts`, `POST /api/alerts`, `DELETE /api/alerts/:id` — Keyword alert subscriptions
+- `GET /api/alerts`, `POST /api/alerts`, `DELETE /api/alerts/:id` — Keyword alert subscriptions (`DELETE` requires Manager access)
 - `GET /api/activity` — Recent activity & notification log
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` — Appwrite Account auth
-- `POST /api/moderator/unlock` — Verify `MODERATOR_PASSCODE` and issue Desk Mode token
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` — Appwrite Account auth & Manager team check
+- `POST /api/moderator/unlock` — Verify optional `MODERATOR_PASSCODE` when configured on Express
 - `GET /api/events` — Real-time Server-Sent Events (SSE) stream
 
 ---
@@ -218,7 +227,7 @@ npm run build     # Builds the React frontend into app/client/dist
 
 ## Deployment
 - **Backend (`app/server/`):** Deploy as a Node Web Service using [render.yaml](render.yaml) (Render, Railway, or Fly.io) with Root Directory `app/server`, `npm install` / `npm start`, and your `app/server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
-- **Frontend (`app/client/` via GitHub Pages — Standalone Appwrite Mode):** [.github/workflows/pages.yml](.github/workflows/pages.yml) deploys `app/client/dist` automatically on pushes to `main`. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**. Then add `VITE_APPWRITE_ENDPOINT` and `VITE_APPWRITE_PROJECT_ID` under **Settings → Secrets and variables → Actions** (no Node server needed), and register your `*.github.io` domain under **Overview → Integrations → Platforms → Web** in the Appwrite Console.
+- **Frontend (`app/client/` via GitHub Pages — Standalone Appwrite Mode):** [.github/workflows/pages.yml](.github/workflows/pages.yml) deploys `app/client/dist` automatically on pushes to `main`. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**. Add `VITE_APPWRITE_ENDPOINT` and `VITE_APPWRITE_PROJECT_ID` under **Settings → Secrets and variables → Actions** (no Node server needed), and register your `*.github.io` hostname under **Overview → Add platform → Web** in the Appwrite Console.
 - **Frontend (`app/client/` with Express Backend):** Deploy `app/server` via [render.yaml](render.yaml), then set `VITE_API_BASE_URL` to your Render backend URL.
 - **Single-Container Docker:** Build and run both frontend and API together from one URL using [Dockerfile](Dockerfile) (`SERVE_STATIC=true`):
   ```bash

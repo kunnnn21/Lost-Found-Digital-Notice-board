@@ -25,7 +25,8 @@ You need an **Appwrite Cloud** account ([cloud.appwrite.io](https://cloud.appwri
   - `lost_items` (attributes: `itemName`, `locationFound`, `contactEmail`, `status`, `imageFileId`, `postType`, `category`, `description`, `claimedBy`, `claimerEmail`, `claimNote`, `claimedAt`, `postedByUserId`, `postedByName`, `moderationStatus`; indexes: `idx_status`, `idx_itemName_fulltext`, `idx_locationFound_fulltext`)
   - `alert_subscriptions` (attributes: `keyword`, `email`, `active`)
   - `activity_logs` (attributes: `eventType`, `itemId`, `itemName`, `recipientEmail`, `senderEmail`, `message`)
-- **1 Storage Bucket:** `lost_item_images` (5 MB max file size; `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`)
+- **1 Storage Bucket:** `lost_item_images` (5 MB max file size; `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`; read & create for `Role.any()`, delete restricted to `Role.team('managers')`)
+- **1 Manager Team:** `managers` (create under **Auth → Teams** in Appwrite Console with Team ID `managers` and add authorized manager users)
 
 ---
 
@@ -44,13 +45,22 @@ You need an **Appwrite Cloud** account ([cloud.appwrite.io](https://cloud.appwri
 | `APPWRITE_BUCKET_ID` | Yes | `lost_item_images` | Storage bucket ID |
 | `APPWRITE_ALERTS_COLLECTION_ID` | No | `alert_subscriptions` | Keyword alerts collection ID |
 | `APPWRITE_LOGS_COLLECTION_ID` | No | `activity_logs` | Activity log collection ID |
-| `MODERATOR_PASSCODE` | No | `desk2026` | Passcode to unlock Desk Mode |
+| `APPWRITE_MANAGER_TEAM_ID` | No | `managers` | Appwrite Team ID granted Manager/Delete rights |
+| `MODERATOR_PASSCODE` | No | `""` (disabled) | Optional server-side passcode when Express is used |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | — | Optional SMTP email delivery |
 
 ### Client (`app/client/.env` from `app/client/.env.example`)
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `VITE_API_BASE_URL` | No (Prod only) | `""` (uses Vite `/api` proxy in dev) | Deployed backend URL |
+| `VITE_API_BASE_URL` | No | `""` (uses Vite `/api` proxy in dev) | Express backend URL (optional if using Direct Appwrite mode) |
+| `VITE_APPWRITE_ENDPOINT` | Direct mode | `https://cloud.appwrite.io/v1` | Appwrite API endpoint for standalone GitHub Pages |
+| `VITE_APPWRITE_PROJECT_ID` | Direct mode | `""` | Appwrite Project ID (enables Direct Appwrite Web SDK mode) |
+| `VITE_APPWRITE_DATABASE_ID` | No | `lost_and_found_db` | Appwrite Database ID |
+| `VITE_APPWRITE_COLLECTION_ID` | No | `lost_items` | Main items collection ID |
+| `VITE_APPWRITE_ALERTS_COLLECTION_ID` | No | `alert_subscriptions` | Keyword alerts collection ID |
+| `VITE_APPWRITE_LOGS_COLLECTION_ID` | No | `activity_logs` | Activity log collection ID |
+| `VITE_APPWRITE_BUCKET_ID` | No | `lost_item_images` | Storage bucket ID |
+| `VITE_APPWRITE_MANAGER_TEAM_ID` | No | `managers` | Appwrite Team ID checked for Manager UI controls |
 
 ---
 
@@ -69,6 +79,7 @@ You need an **Appwrite Cloud** account ([cloud.appwrite.io](https://cloud.appwri
 
 ### Frontend (`app/client/package.json`)
 - `react` (`^19.0.0`) & `react-dom` (`^19.0.0`) — UI framework
+- `appwrite` (`^30.1.0`) — Appwrite Web SDK for standalone GitHub Pages mode
 - `lucide-react` (`^0.475.0`) — Icon set
-- `qrcode.react` (`^4.2.0`) — Scannable SVG QR code for Zen Mode
+- `qrcode.react` (`^4.2.0`) — Scannable SVG QR codes for printable notice flyers
 - `vite` (`^6.1.0`) & `@vitejs/plugin-react` (`^4.3.4`) — Dev server & bundler
