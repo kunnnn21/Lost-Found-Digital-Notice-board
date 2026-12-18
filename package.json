@@ -1,6 +1,7 @@
 {
   "name": "lost-and-found-notice-board",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "description": "Lost & Found Digital Notice Board MVP using React, Express, Node.js, and Appwrite",
   "scripts": {

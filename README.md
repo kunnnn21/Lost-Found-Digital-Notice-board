@@ -1,12 +1,17 @@
-# Lost & Found Digital Notice Board (MVP)
+# Lost & Found Digital Notice Board
 
-A full-stack Lost & Found Digital Notice Board built with **React (Vite)**, **Node.js + Express**, and **Appwrite** (Databases + Storage).
+A full-stack Lost & Found Digital Notice Board built with **React (Vite)**, **Node.js + Express**, and **Appwrite** (Databases, Storage, and Account Auth).
 
 ## Features
-- **Report Item**: Modal form with **Item Name**, **Location Found**, **Contact Email**, and an optional **Image** upload (stored in Appwrite Storage).
-- **The Board**: Responsive grid displaying all items with status `"Lost"`, ordered newest first.
-- **Search API**: Debounced search bar backed by `GET /api/items/search?q=...` (for example, typing `"Keys"` queries the Appwrite database for matching `"Lost"` items across `itemName` and `locationFound`).
-- **Claim Button**: Clicking **Claim Item** calls `PATCH /api/items/:id/claim`, updates the item's status in Appwrite from `"Lost"` to `"Claimed"`, and immediately removes it from the active board.
+- **Home Landing Page**: Outdoor & campus bulletin hero, live analytics (**Active**, **Claimed**, **Return Rate %**), clickable category breakdown, quick search, and latest notices.
+- **Multi-Tab Interface**: **Home**, **Lost Board**, **Claimed Items**, **Alerts & Desk**, and **Report Item**, plus a **Light / Dark** theme toggle.
+- **Zen Mode (Public Signage)**: Full-screen, distraction-free display with a scannable **QR code**, live clock, and real-time updates.
+- **Report Item**: Post **Found** or **Lost** notices with **Category**, **Item Name**, **Location**, **Contact Email**, optional **Description**, and optional **Image** upload (stored in Appwrite Storage).
+- **Search & Filters**: Debounced Search API (`GET /api/items/search?q=...`) backed by Appwrite queries, plus category, notice type, and date (`Today`, `This Week`) filters.
+- **Claim Verification & Undo**: Confirmation modal capturing claimer name/email/notes, updating status from `"Lost"` to `"Claimed"`, plus an **Undo Claim** option on the Claimed Items tab.
+- **Privacy-Masked Contact Relay**: Public cards mask poster emails and provide a **Contact / Message** modal (`POST /api/items/:id/contact`) with optional SMTP delivery (`nodemailer`) and in-app activity logging.
+- **Keyword Alerts & Real-Time SSE**: Subscribe to keyword alerts (e.g., `"Keys"`), view the live activity feed, and sync open tabs automatically via Server-Sent Events (`/api/events`).
+- **Appwrite Auth & Moderator Desk Mode**: Sign up / sign in via Appwrite Account (`POST /api/auth/register`, `/api/auth/login`), unlock Moderator Desk Mode (`MODERATOR_PASSCODE`) to flag/approve or delete notices, and export all records as CSV (`GET /api/items/export.csv`).
 
 ## Project Structure
 ```text
@@ -14,27 +19,38 @@ A full-stack Lost & Found Digital Notice Board built with **React (Vite)**, **No
 │   ├── src/
 │   │   ├── api/itemsApi.js
 │   │   ├── components/
+│   │   │   ├── ActionModals.jsx
+│   │   │   ├── AlertsAndActivityTab.jsx
+│   │   │   ├── HomeLanding.jsx
 │   │   │   ├── ItemCard.jsx
-│   │   │   └── ReportItemModal.jsx
+│   │   │   ├── KioskView.jsx
+│   │   │   └── ReportItemForm.jsx
 │   │   ├── App.jsx
 │   │   └── index.css
 │   └── vite.config.js
 ├── server/                  # Express + Appwrite REST API
 │   ├── scripts/
-│   │   └── setupAppwrite.js # Idempotent Appwrite DB, collection, index & bucket setup
+│   │   └── setupAppwrite.js # Idempotent Appwrite DB, collections, indexes & bucket setup
 │   ├── src/
 │   │   ├── config/
 │   │   ├── repositories/
-│   │   ├── routes/items.js
+│   │   ├── routes/
+│   │   ├── services/
 │   │   ├── app.js
 │   │   └── index.js
 │   └── tests/items.test.js
+├── LICENSE                  # MIT License
 └── package.json
 ```
 
 ## Setup
 
-### 1. Configure Appwrite Credentials
+### 1. Install Dependencies
+```bash
+npm run install:all
+```
+
+### 2. Configure Appwrite Credentials
 Copy `server/.env.example` to `server/.env` and fill in your Appwrite values:
 
 ```env
@@ -47,41 +63,37 @@ APPWRITE_API_KEY=your_server_api_key
 APPWRITE_DATABASE_ID=lost_and_found_db
 APPWRITE_COLLECTION_ID=lost_items
 APPWRITE_BUCKET_ID=lost_item_images
+
+MODERATOR_PASSCODE=desk2026
 ```
 
-> Make sure your Appwrite API key has scopes for **Databases** (`databases.*`, `collections.*`, `attributes.*`, `indexes.*`, `documents.*`) and **Storage** (`buckets.*`, `files.*`).
+> Make sure your Appwrite API key has **Databases** and **Storage** scopes.
 
-### 2. Provision Appwrite Schema & Bucket
-Run the included setup script once to automatically create the database, `lost_items` collection, attributes, search/status indexes, and `lost_item_images` bucket:
+### 3. Provision Appwrite Schema & Bucket
+Run once to create the database, `lost_items`, `alert_subscriptions`, and `activity_logs` collections, attributes, indexes, and `lost_item_images` bucket:
 
 ```bash
 npm run setup:appwrite
 ```
 
-**Schema created:**
-- `itemName` (string, 120, required) — fulltext indexed
-- `locationFound` (string, 160, required) — fulltext indexed
-- `contactEmail` (email, required)
-- `status` (enum: `Lost` | `Claimed`, required) — key indexed
-- `imageFileId` (string, 64, optional)
-
-### 3. Run the App
-Start both the Express API (`http://localhost:5000`) and the React frontend (`http://localhost:5173`):
-
+### 4. Run Locally
 ```bash
 npm run dev
 ```
+- **Frontend:** `http://localhost:5173`
+- **API:** `http://localhost:5000`
 
-## API Endpoints
-- `GET /api/health` — Returns server & Appwrite configuration status
-- `GET /api/items` — Lists all `"Lost"` items (supports optional `?q=`)
-- `GET /api/items/search?q=Keys` — Queries Appwrite for `"Lost"` items matching the query
-- `POST /api/items` — Creates a `"Lost"` item (`multipart/form-data` with optional `image`, or JSON)
-- `PATCH /api/items/:id/claim` — Updates `status` from `"Lost"` to `"Claimed"`
-- `GET /api/images/:fileId` — Streams an uploaded item image from Appwrite Storage
+*(On Windows PowerShell where `.ps1` scripts are restricted, use `npm.cmd` instead of `npm`.)*
 
-## Tests & Build
+## Tests & Production Build
 ```bash
 npm test          # Runs Express API unit/integration tests
-npm run build     # Builds the React frontend for production
+npm run build     # Builds the React frontend into client/dist
 ```
+
+## Deployment
+- **Backend (`server/`):** Deploy as a Node Web Service (e.g., Render or Railway) with `npm install` / `npm start` and your `server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
+- **Frontend (`client/`):** Deploy `client/` (e.g., Vercel or Netlify) with `npm run build` (`dist/`), setting `VITE_API_BASE_URL` to your deployed backend URL.
+
+## License
+This project is licensed under the [MIT License](LICENSE).
