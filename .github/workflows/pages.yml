@@ -50,7 +50,7 @@ jobs:
           VITE_APPWRITE_ALERTS_COLLECTION_ID: ${{ vars.VITE_APPWRITE_ALERTS_COLLECTION_ID || 'alert_subscriptions' }}
           VITE_APPWRITE_LOGS_COLLECTION_ID: ${{ vars.VITE_APPWRITE_LOGS_COLLECTION_ID || 'activity_logs' }}
           VITE_APPWRITE_BUCKET_ID: ${{ vars.VITE_APPWRITE_BUCKET_ID || 'lost_item_images' }}
-          VITE_MODERATOR_PASSCODE: ${{ secrets.VITE_MODERATOR_PASSCODE || vars.VITE_MODERATOR_PASSCODE || 'desk2026' }}
+          VITE_APPWRITE_MANAGER_TEAM_ID: ${{ vars.VITE_APPWRITE_MANAGER_TEAM_ID || 'managers' }}
         run: |
           npm run build
           cp dist/index.html dist/404.html

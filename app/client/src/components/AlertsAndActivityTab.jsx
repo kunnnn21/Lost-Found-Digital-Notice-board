@@ -29,6 +29,7 @@ export function AlertsAndActivityTab({
   currentUser,
   isModerator,
   moderatorToken,
+  sessionToken,
   onAlertsChanged,
   onOpenAuthModal,
   onNotify,
@@ -58,7 +59,7 @@ export function AlertsAndActivityTab({
 
   const handleDeleteAlert = async (alert) => {
     try {
-      await deleteAlert(alert.id);
+      await deleteAlert(alert.id, moderatorToken, sessionToken);
       onAlertsChanged();
       onNotify(`Removed alert for "${alert.keyword}".`);
     } catch (err) {
@@ -70,7 +71,7 @@ export function AlertsAndActivityTab({
     setError('');
     setIsExporting(true);
     try {
-      await downloadItemsCsv(moderatorToken);
+      await downloadItemsCsv(moderatorToken, sessionToken);
       onNotify('Exported lost-and-found-export.csv');
     } catch (err) {
       setError(err.message || 'Could not export CSV.');
@@ -83,7 +84,7 @@ export function AlertsAndActivityTab({
     setError('');
     setIsArchiving(true);
     try {
-      const result = await archiveStaleItems(30, moderatorToken);
+      const result = await archiveStaleItems(30, moderatorToken, sessionToken);
       onAlertsChanged();
       onNotify(
         result.archivedCount > 0
@@ -160,14 +161,16 @@ export function AlertsAndActivityTab({
                     <strong>&ldquo;{alert.keyword}&rdquo;</strong>
                     <span>{alert.emailMasked}</span>
                   </div>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={() => handleDeleteAlert(alert)}
-                    aria-label={`Remove alert for ${alert.keyword}`}
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  {isModerator && (
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => handleDeleteAlert(alert)}
+                      aria-label={`Remove alert for ${alert.keyword}`}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -218,7 +221,7 @@ export function AlertsAndActivityTab({
               onClick={onOpenAuthModal}
             >
               <Lock size={16} aria-hidden="true" />
-              <span>Unlock Desk Mode (CSV &amp; Moderation)</span>
+              <span>Manager Sign In (CSV &amp; Moderation)</span>
             </button>
           )}
         </section>

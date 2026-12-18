@@ -60,6 +60,9 @@ export function createCommunityRouter({
 
   router.delete('/alerts/:id', requireConfigured, async (req, res, next) => {
     try {
+      if (authService && !(await authService.isModeratorRequest(req))) {
+        return res.status(403).json({ error: 'Manager access required to delete alerts.' });
+      }
       await itemRepository.deleteAlert(req.params.id.trim());
       realtimeHub?.broadcast('alerts_updated', { id: req.params.id });
       return res.json({ ok: true });
@@ -119,16 +122,21 @@ export function createCommunityRouter({
   router.get('/auth/me', async (req, res) => {
     const sessionToken = req.headers['x-appwrite-session'];
     const user = await authService.getUserFromSession(sessionToken);
-    const isModerator = authService.isModeratorRequest(req);
+    const isModerator = await authService.isModeratorRequest(req);
     res.json({ user, isModerator });
   });
 
-  // Moderator / Desk Mode Unlock
+  // Moderator / Desk Mode Unlock (only active when MODERATOR_PASSCODE is explicitly set on server)
   router.post('/moderator/unlock', (req, res) => {
+    if (!authService.hasPasscodeConfigured) {
+      return res.status(403).json({
+        error: 'Passcode unlock is disabled. Sign in with a Manager Appwrite account instead.',
+      });
+    }
     const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode : '';
     const token = authService.verifyPasscode(passcode);
     if (!token) {
-      return res.status(401).json({ error: 'Invalid desk passcode.' });
+      return res.status(401).json({ error: 'Invalid manager passcode.' });
     }
     return res.json({ ok: true, moderatorToken: token });
   });

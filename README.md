@@ -26,7 +26,7 @@ Designed for both personal browsers and shared public screens, the application p
 
 ## Features
 - **Home Landing Page**: Outdoor & campus bulletin hero, live analytics (**Active**, **Claimed**, **Return Rate %**), clickable category breakdown, quick search, and latest notices.
-- **Multi-Tab Interface**: **Home**, **Lost Board**, **Claimed Items**, **Alerts & Desk**, and **Report Item**, plus a **Light / Dark** theme toggle.
+- **Multi-Tab Interface**: **Home**, **Lost Board**, **Claimed Items**, **All Notices**, **Alerts & Desk**, and **Report Item**, plus **Grid / List** view toggles and a **Light / Dark** theme toggle.
 - **Zen Mode**: Distraction-free full-screen display with a scannable **QR code**, live clock, and real-time sync.
 - **Report Item**: Post **Found** or **Lost** notices with **Category**, **Item Name**, **Location**, **Contact Email**, optional **Description**, and optional **Image** upload (stored in Appwrite Storage).
 - **Search & Filters**: Debounced Search API (`GET /api/items/search?q=...`) backed by Appwrite queries, plus category, notice type, and date (`Today`, `This Week`) filters.
@@ -161,29 +161,26 @@ Open **`http://localhost:5173`** in your browser (`http://127.0.0.1:5173` if you
 
 </details>
 
-<details>
-<summary><strong>5. Using Zen Mode (Full-Screen Public Display)</strong></summary>
+<details open>
+<summary><strong>5. Viewing Everything in All Notices &amp; Printing QR Flyers</strong></summary>
 
-1. Click **Zen Mode** in the top header (or **Enter Zen Mode** on the **Home** page).
-2. The board enters a clean, distraction-free full-screen view with large cards, a live clock, real-time SSE sync, and a scannable **QR code** (`Scan to Claim`) for passersby.
-3. Click **Exit Zen Mode** or press **`Escape`** to return.
+1. Open the **All Notices** tab (or switch any board to **List view** using the toggle next to **Refresh**) to see all `"Lost"` and `"Claimed"` items together in a table.
+2. Click any photo to open the full-size lightbox, or click the **Printer** icon on an active notice to generate a printable **Lost / Found Flyer** with a scannable QR code.
 
 </details>
 
-<details>
-<summary><strong>6. Accounts, Moderator Desk Mode &amp; CSV Export</strong></summary>
+<details open>
+<summary><strong>6. Accounts, Manager Access &amp; CSV Export</strong></summary>
 
-1. Click **Sign In** in the top-right header to create or sign in to an **Appwrite Member Account**, or unlock **Moderator / Security Desk Mode** using your `MODERATOR_PASSCODE` (default: `desk2026`).
-2. While Desk Mode is unlocked:
-   - Cards show **Flag / Approve** and **Delete** controls.
-   - **Alerts & Desk** enables **Export All Items (CSV)** (`GET /api/items/export.csv`).
+1. Delete, Flag/Approve, Stale Archiving, and CSV Export permissions are restricted to Appwrite users in the **`managers`** team (and enforced at the Appwrite database/storage level via `Role.team('managers')`).
+2. To grant yourself Manager access, create a team with ID **`managers`** in Appwrite Console (**Auth → Teams**), add your account, and sign in via **Sign In** in the app header.
 
 </details>
 
 <details open>
 <summary><strong>7. Switching Between Light &amp; Dark Themes</strong></summary>
 
-- Click **Dark / Light** in the top-right header (also available inside **Zen Mode**). Your choice is saved automatically in `localStorage`.
+- Click **Dark / Light** in the top-right header. Your choice is saved automatically in `localStorage`.
 
 </details>
 

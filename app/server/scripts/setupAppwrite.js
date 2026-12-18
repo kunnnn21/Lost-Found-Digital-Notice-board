@@ -1,4 +1,4 @@
-import { IndexType, Permission, Role } from 'node-appwrite';
+import { IndexType, Permission, Role, Teams } from 'node-appwrite';
 import { createAppwriteClients } from '../src/config/appwrite.js';
 import { loadConfig } from '../src/config/env.js';
 
@@ -13,25 +13,35 @@ async function ensureDatabase(databases, databaseId) {
   }
 }
 
-async function ensureCollection(databases, databaseId, collectionId, name) {
+async function ensureCollection(databases, databaseId, collectionId, name, managerTeamId) {
+  const permissions = [
+    Permission.read(Role.any()),
+    Permission.create(Role.any()),
+    Permission.update(Role.any()),
+    Permission.delete(Role.team(managerTeamId)),
+  ];
+
   try {
     await databases.getCollection(databaseId, collectionId);
-    console.log(`✓ Collection "${collectionId}" already exists.`);
+    await databases.updateCollection(
+      databaseId,
+      collectionId,
+      name,
+      permissions,
+      false,
+      true
+    );
+    console.log(`✓ Updated collection "${collectionId}" permissions (delete: team "${managerTeamId}").`);
   } catch (err) {
     if (err.code !== 404) throw err;
     await databases.createCollection(
       databaseId,
       collectionId,
       name,
-      [
-        Permission.read(Role.any()),
-        Permission.create(Role.any()),
-        Permission.update(Role.any()),
-        Permission.delete(Role.any()),
-      ],
+      permissions,
       false
     );
-    console.log(`✓ Created collection "${collectionId}".`);
+    console.log(`✓ Created collection "${collectionId}" (delete: team "${managerTeamId}").`);
   }
 }
 
@@ -72,11 +82,11 @@ async function ensureIndex(databases, databaseId, collectionId, key, type, attri
   }
 }
 
-async function ensureBucket(storage, bucketId) {
+async function ensureBucket(storage, bucketId, managerTeamId) {
   const bucketPermissions = [
     Permission.read(Role.any()),
     Permission.create(Role.any()),
-    Permission.delete(Role.any()),
+    Permission.delete(Role.team(managerTeamId)),
   ];
   const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
@@ -107,6 +117,27 @@ async function ensureBucket(storage, bucketId) {
   }
 }
 
+async function ensureManagerTeam(client, managerTeamId) {
+  const teams = new Teams(client);
+  try {
+    await teams.get(managerTeamId);
+    console.log(`✓ Manager team "${managerTeamId}" already exists.`);
+  } catch (err) {
+    if (err.code === 404) {
+      await teams.create(managerTeamId, 'Managers');
+      console.log(`✓ Created manager team "${managerTeamId}".`);
+      return;
+    }
+    if (err.code === 401 || err.code === 403) {
+      console.log(
+        `! Note: API key lacks teams scope; create a team with ID "${managerTeamId}" in Appwrite Console (Auth -> Teams) and add your manager user.`
+      );
+      return;
+    }
+    throw err;
+  }
+}
+
 async function main() {
   const config = loadConfig();
   if (!config.isAppwriteConfigured) {
@@ -116,19 +147,21 @@ async function main() {
     process.exit(1);
   }
 
-  const { databases, storage } = createAppwriteClients(config.appwrite);
+  const { client, databases, storage } = createAppwriteClients(config.appwrite);
   const {
     databaseId,
     collectionId,
     alertsCollectionId,
     logsCollectionId,
     bucketId,
+    managerTeamId,
   } = config.appwrite;
 
+  await ensureManagerTeam(client, managerTeamId);
   await ensureDatabase(databases, databaseId);
 
   // 1. Main lost_items collection
-  await ensureCollection(databases, databaseId, collectionId, 'Lost Items');
+  await ensureCollection(databases, databaseId, collectionId, 'Lost Items', managerTeamId);
   await ensureAttribute(
     () => databases.createStringAttribute(databaseId, collectionId, 'itemName', 120, true),
     'lost_items.itemName'
@@ -256,7 +289,8 @@ async function main() {
     databases,
     databaseId,
     alertsCollectionId,
-    'Alert Subscriptions'
+    'Alert Subscriptions',
+    managerTeamId
   );
   await ensureAttribute(
     () =>
@@ -286,7 +320,13 @@ async function main() {
   ]);
 
   // 3. Activity & Notification logs collection
-  await ensureCollection(databases, databaseId, logsCollectionId, 'Activity Logs');
+  await ensureCollection(
+    databases,
+    databaseId,
+    logsCollectionId,
+    'Activity Logs',
+    managerTeamId
+  );
   await ensureAttribute(
     () =>
       databases.createStringAttribute(
@@ -356,7 +396,7 @@ async function main() {
     'message',
   ]);
 
-  await ensureBucket(storage, bucketId);
+  await ensureBucket(storage, bucketId, managerTeamId);
   console.log('\nAppwrite extended setup complete!');
 }
 

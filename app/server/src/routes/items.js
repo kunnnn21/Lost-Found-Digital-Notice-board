@@ -115,7 +115,7 @@ export function createItemsRouter({
         typeof req.query.dateRange === 'string' ? req.query.dateRange.trim() : 'all';
       const includeFlagged =
         req.query.includeFlagged === 'true' &&
-        Boolean(authService?.isModeratorRequest(req));
+        Boolean(authService && (await authService.isModeratorRequest(req)));
 
       const filters = { category, postType, dateRange, includeFlagged };
 
@@ -144,8 +144,8 @@ export function createItemsRouter({
 
   router.get('/items/export.csv', requireConfigured, async (req, res, next) => {
     try {
-      if (authService && !authService.isModeratorRequest(req)) {
-        return res.status(403).json({ error: 'Moderator passcode required for CSV export.' });
+      if (authService && !(await authService.isModeratorRequest(req))) {
+        return res.status(403).json({ error: 'Manager access required for CSV export.' });
       }
       const items = await itemRepository.listAllItems({ includeFlagged: true });
       const header = [
@@ -378,8 +378,8 @@ export function createItemsRouter({
 
   router.post('/items/archive-stale', requireConfigured, async (req, res, next) => {
     try {
-      if (authService && !authService.isModeratorRequest(req)) {
-        return res.status(403).json({ error: 'Moderator passcode required.' });
+      if (authService && !(await authService.isModeratorRequest(req))) {
+        return res.status(403).json({ error: 'Manager access required.' });
       }
       const days = Number(req.body?.days) || 30;
       const result = await itemRepository.archiveStaleItems(days);
@@ -400,8 +400,8 @@ export function createItemsRouter({
 
   router.patch('/items/:id/moderation', requireConfigured, async (req, res, next) => {
     try {
-      if (authService && !authService.isModeratorRequest(req)) {
-        return res.status(403).json({ error: 'Moderator passcode required.' });
+      if (authService && !(await authService.isModeratorRequest(req))) {
+        return res.status(403).json({ error: 'Manager access required.' });
       }
       const { id } = req.params;
       const moderationStatus =
@@ -424,8 +424,8 @@ export function createItemsRouter({
 
   router.delete('/items/:id', requireConfigured, async (req, res, next) => {
     try {
-      if (authService && !authService.isModeratorRequest(req)) {
-        return res.status(403).json({ error: 'Moderator passcode required to delete notices.' });
+      if (authService && !(await authService.isModeratorRequest(req))) {
+        return res.status(403).json({ error: 'Manager access required to delete notices.' });
       }
       const { id } = req.params;
       const deleted = await itemRepository.deleteItem(id.trim());

@@ -27,6 +27,7 @@ import {
   fetchCurrentUser,
   fetchHealth,
   fetchItems,
+  isDirectAppwriteMode,
   logoutUser,
   moderateItem,
   subscribeToUpdates,
@@ -147,7 +148,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!sessionToken && !moderatorToken) {
+    if (!isDirectAppwriteMode && !sessionToken && !moderatorToken) {
       setCurrentUser(null);
       setIsModerator(false);
       return;
@@ -355,7 +356,12 @@ export default function App() {
     const nextStatus = item.moderationStatus === 'flagged' ? 'approved' : 'flagged';
     setBusyId(item.id);
     try {
-      const { item: updated } = await moderateItem(item.id, nextStatus, moderatorToken);
+      const { item: updated } = await moderateItem(
+        item.id,
+        nextStatus,
+        moderatorToken,
+        sessionToken
+      );
       setItems((prev) => prev.map((existing) => (existing.id === updated.id ? updated : existing)));
       showToast(
         nextStatus === 'flagged'
@@ -372,7 +378,7 @@ export default function App() {
   const handleDelete = async (item) => {
     setBusyId(item.id);
     try {
-      await deleteItem(item.id, moderatorToken);
+      await deleteItem(item.id, moderatorToken, sessionToken);
       setItems((prev) => prev.filter((existing) => existing.id !== item.id));
       showToast(`Deleted "${item.itemName}".`);
     } catch (err) {
@@ -555,6 +561,7 @@ export default function App() {
             currentUser={currentUser}
             isModerator={isModerator}
             moderatorToken={moderatorToken}
+            sessionToken={sessionToken}
             onAlertsChanged={() => loadAlertsAndLogs()}
             onOpenAuthModal={() => setIsAuthModalOpen(true)}
             onNotify={showToast}
@@ -823,17 +830,27 @@ export default function App() {
         isOpen={isAuthModalOpen}
         currentUser={currentUser}
         isModerator={isModerator}
-        onUserSignedIn={({ user, sessionToken: token }) => {
+        onUserSignedIn={({ user, sessionToken: token, isModerator: managerFlag }) => {
           localStorage.setItem(SESSION_STORAGE_KEY, token);
           setSessionToken(token);
           setCurrentUser(user);
-          showToast(`Signed in as ${user.name}.`);
+          if (typeof managerFlag === 'boolean') {
+            setIsModerator(managerFlag);
+          }
+          showToast(
+            managerFlag
+              ? `Signed in as ${user.name} (Manager).`
+              : `Signed in as ${user.name}.`
+          );
         }}
         onUserSignedOut={() => {
           logoutUser().catch(() => {});
           localStorage.removeItem(SESSION_STORAGE_KEY);
           setSessionToken('');
           setCurrentUser(null);
+          if (!moderatorToken) {
+            setIsModerator(false);
+          }
           showToast('Signed out.');
         }}
         onModeratorUnlocked={(token) => {

@@ -1,4 +1,13 @@
-import { Account, AppwriteException, Client, Databases, ID, Query, Storage } from 'appwrite';
+import {
+  Account,
+  AppwriteException,
+  Client,
+  Databases,
+  ID,
+  Query,
+  Storage,
+  Teams,
+} from 'appwrite';
 
 const ENDPOINT = (
   import.meta.env.VITE_APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1'
@@ -15,7 +24,7 @@ const LOGS_COLLECTION_ID = (
   import.meta.env.VITE_APPWRITE_LOGS_COLLECTION_ID || 'activity_logs'
 ).trim();
 const BUCKET_ID = (import.meta.env.VITE_APPWRITE_BUCKET_ID || 'lost_item_images').trim();
-const MODERATOR_PASSCODE = (import.meta.env.VITE_MODERATOR_PASSCODE || 'desk2026').trim();
+const MANAGER_TEAM_ID = (import.meta.env.VITE_APPWRITE_MANAGER_TEAM_ID || 'managers').trim();
 
 export const ITEM_CATEGORIES = [
   'Keys',
@@ -37,9 +46,33 @@ function getClients() {
       databases: new Databases(client),
       storage: new Storage(client),
       account: new Account(client),
+      teams: new Teams(client),
     };
   }
   return clientsCache;
+}
+
+async function checkIsManager() {
+  const { teams } = getClients();
+  try {
+    const res = await teams.list();
+    return Array.isArray(res.teams)
+      ? res.teams.some((team) => team.$id === MANAGER_TEAM_ID)
+      : false;
+  } catch {
+    return false;
+  }
+}
+
+async function assertManagerRole() {
+  const ok = await checkIsManager();
+  if (!ok) {
+    const err = new Error(
+      `Manager access required. Sign in with an account in the "${MANAGER_TEAM_ID}" Appwrite team.`
+    );
+    err.status = 403;
+    throw err;
+  }
 }
 
 function maskEmail(email = '') {
@@ -418,6 +451,7 @@ export const directAppwriteApi = {
   },
 
   async moderateItem(itemId, moderationStatus) {
+    await assertManagerRole();
     const { databases } = getClients();
     const updated = await databases.updateDocument(DATABASE_ID, COLLECTION_ID, itemId, {
       moderationStatus: moderationStatus === 'flagged' ? 'flagged' : 'approved',
@@ -433,6 +467,7 @@ export const directAppwriteApi = {
   },
 
   async archiveStaleItems(days = 30) {
+    await assertManagerRole();
     const { databases } = getClients();
     const cutoffMs = Date.now() - Math.max(1, Number(days) || 30) * 24 * 60 * 60 * 1000;
     const { items } = await this.fetchItems({ status: 'Lost', includeFlagged: false });
@@ -457,6 +492,7 @@ export const directAppwriteApi = {
   },
 
   async deleteItem(itemId) {
+    await assertManagerRole();
     const { databases, storage } = getClients();
     const existing = await databases.getDocument(DATABASE_ID, COLLECTION_ID, itemId);
     await databases.deleteDocument(DATABASE_ID, COLLECTION_ID, itemId);
@@ -473,6 +509,7 @@ export const directAppwriteApi = {
   },
 
   async downloadItemsCsv() {
+    await assertManagerRole();
     const { databases } = getClients();
     const res = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [
       Query.orderDesc('$createdAt'),
@@ -579,6 +616,7 @@ export const directAppwriteApi = {
   },
 
   async deleteAlert(alertId) {
+    await assertManagerRole();
     const { databases } = getClients();
     await databases.deleteDocument(DATABASE_ID, ALERTS_COLLECTION_ID, alertId);
     return { ok: true };
@@ -616,16 +654,18 @@ export const directAppwriteApi = {
     return {
       user: { id: user.$id, email: user.email, name: user.name },
       sessionToken: 'appwrite-browser-session',
+      isModerator: false,
     };
   },
 
   async loginUser({ email, password }) {
     const { account } = getClients();
     await account.createEmailPasswordSession(email, password);
-    const user = await account.get();
+    const [user, isModerator] = await Promise.all([account.get(), checkIsManager()]);
     return {
       user: { id: user.$id, email: user.email, name: user.name },
       sessionToken: 'appwrite-browser-session',
+      isModerator,
     };
   },
 
@@ -634,23 +674,23 @@ export const directAppwriteApi = {
     await account.deleteSession('current').catch(() => {});
   },
 
-  async fetchCurrentUser(_sessionToken, moderatorToken) {
+  async fetchCurrentUser() {
     const { account } = getClients();
     const user = await account
       .get()
       .then((u) => ({ id: u.$id, email: u.email, name: u.name }))
       .catch(() => null);
+    const isModerator = user ? await checkIsManager() : false;
     return {
       user,
-      isModerator: moderatorToken === 'direct-moderator-unlocked',
+      isModerator,
     };
   },
 
-  async unlockModerator(passcode) {
-    if (!passcode || passcode !== MODERATOR_PASSCODE) {
-      throw new Error('Invalid desk passcode.');
-    }
-    return { ok: true, moderatorToken: 'direct-moderator-unlocked' };
+  async unlockModerator() {
+    throw new Error(
+      `Passcode unlock is disabled. Sign in with an Appwrite account in the "${MANAGER_TEAM_ID}" team.`
+    );
   },
 
   subscribeToUpdates(onUpdate) {

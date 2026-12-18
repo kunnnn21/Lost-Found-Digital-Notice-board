@@ -13,6 +13,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import {
   contactItemPoster,
+  isDirectAppwriteMode,
   loginUser,
   registerUser,
   resolveImageUrl,
@@ -402,31 +403,38 @@ export function AuthAndDeskModal({
         <div className="auth-section">
           <div className="auth-section__header">
             <ShieldCheck size={16} aria-hidden="true" />
-            <strong>Moderator / Security Desk Mode</strong>
+            <strong>Manager / Moderation Access</strong>
           </div>
 
           {isModerator ? (
             <div className="signed-in-box">
               <div>
-                <strong>Desk Mode Active</strong>
-                <span>Delete, Flag/Approve, and CSV Export enabled</span>
+                <strong>Manager Access Active</strong>
+                <span>Delete, Flag/Approve, Archive, and CSV Export enabled</span>
               </div>
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm"
-                onClick={onModeratorLocked}
-              >
-                Lock
-              </button>
+              {!isDirectAppwriteMode && (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={onModeratorLocked}
+                >
+                  Lock
+                </button>
+              )}
             </div>
+          ) : isDirectAppwriteMode ? (
+            <p className="muted-copy">
+              Only Appwrite users added to the <code>managers</code> team in your
+              Appwrite Console can delete, flag, archive, or export notices.
+            </p>
           ) : (
             <form onSubmit={handleDeskSubmit} className="inline-form">
               <input
                 type="password"
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
-                placeholder="Desk passcode (default: desk2026)"
-                aria-label="Moderator passcode"
+                placeholder="Server manager passcode"
+                aria-label="Manager passcode"
                 required
               />
               <button type="submit" className="btn btn--ghost" disabled={isBusy}>

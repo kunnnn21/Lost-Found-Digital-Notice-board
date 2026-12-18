@@ -446,3 +446,52 @@ test('serveStatic serves built frontend index.html on non-API routes when enable
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
 });
+
+
+test('manager access blocks deletes and passcode unlock when MODERATOR_PASSCODE is unset', async () => {
+  const repo = createInMemoryRepository([
+    {
+      id: 'seed-sec-1',
+      itemName: 'Test Wallet',
+      locationFound: 'Hallway',
+      contactEmail: 'finder@campus.edu',
+      contactEmailMasked: 'f***@campus.edu',
+      status: 'Lost',
+      postType: 'Found',
+      category: 'IDs & Wallets',
+      moderationStatus: 'approved',
+      createdAt: new Date().toISOString(),
+    },
+  ]);
+
+  const noPasscodeAuth = createAuthService({
+    endpoint: 'https://cloud.appwrite.io/v1',
+    projectId: 'test-project',
+    moderatorPasscode: '',
+  });
+  const { baseUrl, close } = await startTestServer({
+    itemRepository: repo,
+    authService: noPasscodeAuth,
+  });
+
+  try {
+    const unlockRes = await fetch(`${baseUrl}/api/moderator/unlock`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode: 'desk2026' }),
+    });
+    assert.equal(unlockRes.status, 403);
+
+    const delItemRes = await fetch(`${baseUrl}/api/items/seed-sec-1`, {
+      method: 'DELETE',
+    });
+    assert.equal(delItemRes.status, 403);
+
+    const delAlertRes = await fetch(`${baseUrl}/api/alerts/alert-1`, {
+      method: 'DELETE',
+    });
+    assert.equal(delAlertRes.status, 403);
+  } finally {
+    await close();
+  }
+});

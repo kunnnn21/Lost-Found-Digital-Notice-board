@@ -18,7 +18,7 @@ export function loadConfig() {
   const config = {
     port: Number(process.env.PORT) || 5000,
     clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
-    moderatorPasscode: process.env.MODERATOR_PASSCODE || 'desk2026',
+    moderatorPasscode: (process.env.MODERATOR_PASSCODE || '').trim(),
     smtp: {
       host: process.env.SMTP_HOST || '',
       port: Number(process.env.SMTP_PORT) || 587,
@@ -35,6 +35,7 @@ export function loadConfig() {
       alertsCollectionId: process.env.APPWRITE_ALERTS_COLLECTION_ID || 'alert_subscriptions',
       logsCollectionId: process.env.APPWRITE_LOGS_COLLECTION_ID || 'activity_logs',
       bucketId: process.env.APPWRITE_BUCKET_ID || '',
+      managerTeamId: process.env.APPWRITE_MANAGER_TEAM_ID || 'managers',
     },
   };
 

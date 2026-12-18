@@ -13,6 +13,7 @@ const API_BASE = USE_DIRECT_APPWRITE ? '' : RAW_API_BASE;
 
 export const ITEM_CATEGORIES = DIRECT_CATEGORIES;
 export const POST_TYPES = ['Found', 'Lost'];
+export const isDirectAppwriteMode = USE_DIRECT_APPWRITE;
 
 async function parseJsonResponse(response) {
   const data = await response.json().catch(() => ({}));
@@ -171,7 +172,12 @@ export async function contactItemPoster(itemId, payload) {
   return parseJsonResponse(response);
 }
 
-export async function moderateItem(itemId, moderationStatus, moderatorToken) {
+export async function moderateItem(
+  itemId,
+  moderationStatus,
+  moderatorToken,
+  sessionToken
+) {
   if (USE_DIRECT_APPWRITE) return directAppwriteApi.moderateItem(itemId, moderationStatus);
   const response = await fetch(
     `${API_BASE}/api/items/${encodeURIComponent(itemId)}/moderation`,
@@ -179,7 +185,7 @@ export async function moderateItem(itemId, moderationStatus, moderatorToken) {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        ...buildAuthHeaders({ moderatorToken }),
+        ...buildAuthHeaders({ sessionToken, moderatorToken }),
       },
       body: JSON.stringify({ moderationStatus }),
     }
@@ -187,35 +193,35 @@ export async function moderateItem(itemId, moderationStatus, moderatorToken) {
   return parseJsonResponse(response);
 }
 
-export async function archiveStaleItems(days = 30, moderatorToken) {
+export async function archiveStaleItems(days = 30, moderatorToken, sessionToken) {
   if (USE_DIRECT_APPWRITE) return directAppwriteApi.archiveStaleItems(days);
   const response = await fetch(`${API_BASE}/api/items/archive-stale`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...buildAuthHeaders({ moderatorToken }),
+      ...buildAuthHeaders({ sessionToken, moderatorToken }),
     },
     body: JSON.stringify({ days }),
   });
   return parseJsonResponse(response);
 }
 
-export async function deleteItem(itemId, moderatorToken) {
+export async function deleteItem(itemId, moderatorToken, sessionToken) {
   if (USE_DIRECT_APPWRITE) return directAppwriteApi.deleteItem(itemId);
   const response = await fetch(
     `${API_BASE}/api/items/${encodeURIComponent(itemId)}`,
     {
       method: 'DELETE',
-      headers: buildAuthHeaders({ moderatorToken }),
+      headers: buildAuthHeaders({ sessionToken, moderatorToken }),
     }
   );
   return parseJsonResponse(response);
 }
 
-export async function downloadItemsCsv(moderatorToken) {
+export async function downloadItemsCsv(moderatorToken, sessionToken) {
   if (USE_DIRECT_APPWRITE) return directAppwriteApi.downloadItemsCsv();
   const response = await fetch(`${API_BASE}/api/items/export.csv`, {
-    headers: buildAuthHeaders({ moderatorToken }),
+    headers: buildAuthHeaders({ sessionToken, moderatorToken }),
   });
   if (!response.ok) {
     return parseJsonResponse(response);
@@ -249,11 +255,14 @@ export async function createAlert(payload) {
   return parseJsonResponse(response);
 }
 
-export async function deleteAlert(alertId) {
+export async function deleteAlert(alertId, moderatorToken, sessionToken) {
   if (USE_DIRECT_APPWRITE) return directAppwriteApi.deleteAlert(alertId);
   const response = await fetch(
     `${API_BASE}/api/alerts/${encodeURIComponent(alertId)}`,
-    { method: 'DELETE' }
+    {
+      method: 'DELETE',
+      headers: buildAuthHeaders({ sessionToken, moderatorToken }),
+    }
   );
   return parseJsonResponse(response);
 }

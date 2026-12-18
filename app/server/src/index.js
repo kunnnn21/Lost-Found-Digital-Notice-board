@@ -26,6 +26,7 @@ const authService = createAuthService({
   endpoint: config.appwrite.endpoint,
   projectId: config.appwrite.projectId,
   moderatorPasscode: config.moderatorPasscode,
+  managerTeamId: config.appwrite.managerTeamId,
 });
 const mailer = createMailer(config);
 const realtimeHub = createRealtimeHub();

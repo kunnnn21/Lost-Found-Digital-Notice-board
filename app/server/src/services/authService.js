@@ -1,11 +1,17 @@
 import crypto from 'node:crypto';
 import { ID } from 'node-appwrite';
 
-export function createAuthService({ endpoint, projectId, moderatorPasscode }) {
+export function createAuthService({
+  endpoint,
+  projectId,
+  moderatorPasscode = '',
+  managerTeamId = 'managers',
+}) {
   const base = (endpoint || '').replace(/\/$/, '');
+  const cleanPasscode = (moderatorPasscode || '').trim();
   const hmacSecret = crypto
     .createHash('sha256')
-    .update(`${projectId || 'local'}:${moderatorPasscode}`)
+    .update(`${projectId || 'local'}:${cleanPasscode || crypto.randomUUID()}`)
     .digest('hex');
 
   function signModeratorToken() {
@@ -20,7 +26,7 @@ export function createAuthService({ endpoint, projectId, moderatorPasscode }) {
   }
 
   function verifyModeratorToken(token) {
-    if (!token || typeof token !== 'string' || !token.includes('.')) {
+    if (!cleanPasscode || !token || typeof token !== 'string' || !token.includes('.')) {
       return false;
     }
     const [payload, sig] = token.split('.');
@@ -64,16 +70,37 @@ export function createAuthService({ endpoint, projectId, moderatorPasscode }) {
   }
 
   return {
+    hasPasscodeConfigured: Boolean(cleanPasscode),
+
     verifyPasscode(passcode) {
-      if (!passcode || passcode !== moderatorPasscode) {
+      if (!cleanPasscode || !passcode || passcode !== cleanPasscode) {
         return null;
       }
       return signModeratorToken();
     },
 
-    isModeratorRequest(req) {
+    async isManagerSession(sessionToken) {
+      if (!sessionToken || !base || !projectId) return false;
+      try {
+        const res = await callAppwriteAccount('/teams', {
+          method: 'GET',
+          sessionSecret: sessionToken,
+        });
+        return Array.isArray(res.teams)
+          ? res.teams.some((team) => team.$id === managerTeamId)
+          : false;
+      } catch {
+        return false;
+      }
+    },
+
+    async isModeratorRequest(req) {
       const token = req.headers['x-moderator-token'];
-      return verifyModeratorToken(token);
+      if (verifyModeratorToken(token)) {
+        return true;
+      }
+      const sessionToken = req.headers['x-appwrite-session'];
+      return this.isManagerSession(sessionToken);
     },
 
     async register({ email, password, name }) {
