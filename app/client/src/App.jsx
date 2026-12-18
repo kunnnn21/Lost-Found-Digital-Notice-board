@@ -7,7 +7,6 @@ import {
   Home,
   LayoutGrid,
   List,
-  Monitor,
   Moon,
   Plus,
   PlusCircle,
@@ -44,7 +43,6 @@ import { AlertsAndActivityTab } from './components/AlertsAndActivityTab.jsx';
 import { HomeLanding } from './components/HomeLanding.jsx';
 import { ItemCard } from './components/ItemCard.jsx';
 import { ItemListView } from './components/ItemListView.jsx';
-import { KioskView } from './components/KioskView.jsx';
 import { ReportItemForm } from './components/ReportItemForm.jsx';
 
 const THEME_STORAGE_KEY = 'lf-theme';
@@ -75,7 +73,6 @@ export default function App() {
   const initialQuery = getInitialQueryParam();
   const [theme, setTheme] = useState(getInitialTheme);
   const [activeTab, setActiveTab] = useState(initialQuery ? TABS.LOST : TABS.HOME);
-  const [isKioskMode, setIsKioskMode] = useState(false);
 
   const [sessionToken, setSessionToken] = useState(
     () => localStorage.getItem(SESSION_STORAGE_KEY) || ''
@@ -244,11 +241,11 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (activeTab !== TABS.HOME && !isKioskMode) return undefined;
+    if (activeTab !== TABS.HOME) return undefined;
     const controller = new AbortController();
     loadOverviewStats(controller.signal);
     return () => controller.abort();
-  }, [activeTab, isKioskMode, loadOverviewStats]);
+  }, [activeTab, loadOverviewStats]);
 
   useEffect(() => {
     if (activeTab !== TABS.ALERTS) return undefined;
@@ -270,10 +267,10 @@ export default function App() {
     return () => controller.abort();
   }, [activeTab, debouncedQuery, currentStatus, loadItems]);
 
-  // Real-time sync across open tabs and Zen Mode (SSE or Appwrite WebSockets)
+  // Real-time sync across open tabs (SSE or Appwrite WebSockets)
   useEffect(() => {
     const syncActiveView = () => {
-      if (activeTab === TABS.HOME || isKioskMode) {
+      if (activeTab === TABS.HOME) {
         loadOverviewStats();
       }
       if (
@@ -291,7 +288,6 @@ export default function App() {
     return subscribeToUpdates(syncActiveView);
   }, [
     activeTab,
-    isKioskMode,
     debouncedQuery,
     currentStatus,
     loadOverviewStats,
@@ -318,18 +314,6 @@ export default function App() {
     setDebouncedQuery('');
     setActiveTab(TABS.LOST);
   };
-
-  const handleOpenKiosk = () => {
-    setIsKioskMode(true);
-    document.documentElement.requestFullscreen?.().catch(() => {});
-  };
-
-  const handleExitKiosk = useCallback(() => {
-    setIsKioskMode(false);
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.().catch(() => {});
-    }
-  }, []);
 
   const handleItemCreated = (newItem) => {
     setSearchInput('');
@@ -398,26 +382,6 @@ export default function App() {
     }
   };
 
-  if (isKioskMode) {
-    return (
-      <>
-        <KioskView
-          items={homeLostItems}
-          isLoading={isStatsLoading}
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onRefresh={() => loadOverviewStats()}
-          onOpenLightbox={(target) => setLightboxTarget(target)}
-          onExit={handleExitKiosk}
-        />
-        <ImageLightboxModal
-          item={lightboxTarget}
-          onClose={() => setLightboxTarget(null)}
-        />
-      </>
-    );
-  }
-
   return (
     <div className="page-shell">
       <header className="topbar">
@@ -455,16 +419,6 @@ export default function App() {
                     ? currentUser.name.split(' ')[0]
                     : 'Sign In'}
               </span>
-            </button>
-
-            <button
-              type="button"
-              className="btn btn--ghost"
-              onClick={handleOpenKiosk}
-              title="Open distraction-free Zen Mode"
-            >
-              <Monitor size={17} aria-hidden="true" />
-              <span className="hide-xs">Zen Mode</span>
             </button>
 
             <button
@@ -593,7 +547,6 @@ export default function App() {
             onNavigateTab={handleTabChange}
             onQuickSearch={handleQuickSearch}
             onSelectCategory={handleSelectCategoryFromHome}
-            onOpenKiosk={handleOpenKiosk}
           />
         ) : activeTab === TABS.ALERTS ? (
           <AlertsAndActivityTab

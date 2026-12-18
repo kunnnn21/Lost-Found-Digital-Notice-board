@@ -5,8 +5,8 @@ import {
   CheckCircle2,
   ClipboardList,
   Compass,
+  List,
   MapPin,
-  Monitor,
   Plus,
   Search,
   ShieldCheck,
@@ -22,7 +22,6 @@ export function HomeLanding({
   onNavigateTab,
   onQuickSearch,
   onSelectCategory,
-  onOpenKiosk,
 }) {
   const [heroQuery, setHeroQuery] = useState('');
 
@@ -100,9 +99,13 @@ export function HomeLanding({
               <span>Keyword Alerts</span>
             </button>
 
-            <button type="button" className="btn btn--ghost" onClick={onOpenKiosk}>
-              <Monitor size={17} aria-hidden="true" />
-              <span>Zen Mode</span>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => onNavigateTab('list')}
+            >
+              <List size={17} aria-hidden="true" />
+              <span>All Notices</span>
             </button>
           </div>
         </div>
@@ -250,20 +253,24 @@ export function HomeLanding({
       <section className="kiosk-callout">
         <div className="kiosk-callout__text">
           <div className="kiosk-callout__badge">
-            <Monitor size={15} aria-hidden="true" />
-            <span>Zen Mode</span>
+            <List size={15} aria-hidden="true" />
+            <span>Complete Registry</span>
           </div>
-          <h3>Want a clean, distraction-free notice board view?</h3>
+          <h3>Need to scan every notice in one view?</h3>
           <p>
-            Switch to Zen Mode for a full-screen, high-contrast bulletin board with a
-            scannable QR code, live clock, and instant real-time updates.
+            Open All Notices for a clean, searchable table of both active lost items
+            and returned items, or review the Claimed History log.
           </p>
         </div>
 
         <div className="kiosk-callout__actions">
-          <button type="button" className="btn btn--primary" onClick={onOpenKiosk}>
-            <Monitor size={17} aria-hidden="true" />
-            <span>Enter Zen Mode</span>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => onNavigateTab('list')}
+          >
+            <List size={17} aria-hidden="true" />
+            <span>View All Notices</span>
           </button>
           <button
             type="button"
