@@ -230,5 +230,10 @@ Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) befo
 
 ---
 
+## Author & Maintainer
+- **Kunal Choudhary** ([@kunnnn21](https://github.com/kunnnn21)) — see [AUTHORS.md](AUTHORS.md).
+
+---
+
 ## License
 This project is licensed under the [MIT License](LICENSE).
