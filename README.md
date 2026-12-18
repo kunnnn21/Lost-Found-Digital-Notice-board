@@ -35,33 +35,34 @@ A full-stack, real-time **Lost & Found Digital Notice Board** built with **React
 
 ## Architecture & Project Structure
 ```text
-├── client/                  # React + Vite frontend
-│   ├── src/
-│   │   ├── api/itemsApi.js
-│   │   ├── components/
-│   │   │   ├── ActionModals.jsx
-│   │   │   ├── AlertsAndActivityTab.jsx
-│   │   │   ├── HomeLanding.jsx
-│   │   │   ├── ItemCard.jsx
-│   │   │   ├── KioskView.jsx
-│   │   │   └── ReportItemForm.jsx
-│   │   ├── App.jsx
-│   │   └── index.css
-│   └── vite.config.js
-├── server/                  # Express + Appwrite REST API
-│   ├── scripts/
-│   │   └── setupAppwrite.js # Idempotent Appwrite DB, collections, indexes & bucket setup
-│   ├── src/
-│   │   ├── config/
-│   │   ├── repositories/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── app.js
-│   │   └── index.js
-│   └── tests/items.test.js
+├── app/
+│   ├── client/              # React + Vite frontend
+│   │   ├── src/
+│   │   │   ├── api/itemsApi.js
+│   │   │   ├── components/
+│   │   │   │   ├── ActionModals.jsx
+│   │   │   │   ├── AlertsAndActivityTab.jsx
+│   │   │   │   ├── HomeLanding.jsx
+│   │   │   │   ├── ItemCard.jsx
+│   │   │   │   ├── KioskView.jsx
+│   │   │   │   └── ReportItemForm.jsx
+│   │   │   ├── App.jsx
+│   │   │   └── index.css
+│   │   └── vite.config.js
+│   ├── server/              # Express + Appwrite REST API
+│   │   ├── scripts/
+│   │   │   └── setupAppwrite.js # Idempotent Appwrite DB, collections, indexes & bucket setup
+│   │   ├── src/
+│   │   │   ├── config/
+│   │   │   ├── repositories/
+│   │   │   ├── routes/
+│   │   │   ├── services/
+│   │   │   ├── app.js
+│   │   │   └── index.js
+│   │   └── tests/items.test.js
+│   └── package.json
 ├── REQUIREMENTS.md          # Complete runtime, Appwrite & dependency requirements
-├── LICENSE                  # MIT License
-└── package.json
+└── LICENSE                  # MIT License
 ```
 
 ---
@@ -70,11 +71,12 @@ A full-stack, real-time **Lost & Found Digital Notice Board** built with **React
 
 ### 1. Install Dependencies
 ```bash
+cd app
 npm run install:all
 ```
 
 ### 2. Configure Appwrite Credentials
-Copy `server/.env.example` to `server/.env`:
+Copy `app/server/.env.example` to `app/server/.env`:
 ```bash
 cp server/.env.example server/.env
 ```
@@ -202,16 +204,17 @@ Open **`http://localhost:5173`** in your browser (`http://127.0.0.1:5173` if you
 ---
 
 ## Testing & Production Build
+Run inside `app/`:
 ```bash
 npm test          # Runs Express API unit/integration tests (node --test)
-npm run build     # Builds the React frontend into client/dist
+npm run build     # Builds the React frontend into app/client/dist
 ```
 
 ---
 
 ## Deployment
-- **Backend (`server/`):** Deploy as a Node Web Service (Render, Railway, or Fly.io) with `npm install` / `npm start` and your `server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
-- **Frontend (`client/`):** Deploy `client/` (Vercel or Netlify) with `npm run build` (`dist/`) and `VITE_API_BASE_URL` set to your deployed backend URL.
+- **Backend (`app/server/`):** Deploy as a Node Web Service (Render, Railway, or Fly.io) with Root Directory `app/server`, `npm install` / `npm start`, and your `app/server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
+- **Frontend (`app/client/`):** Deploy with Root Directory `app/client` (Vercel or Netlify), `npm run build` (`dist/`), and `VITE_API_BASE_URL` set to your deployed backend URL.
 
 ---
 

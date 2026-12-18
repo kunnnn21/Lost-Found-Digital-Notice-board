@@ -31,7 +31,7 @@ You need an **Appwrite Cloud** account ([cloud.appwrite.io](https://cloud.appwri
 
 ## 3. Environment Variables
 
-### Server (`server/.env` from `server/.env.example`)
+### Server (`app/server/.env` from `app/server/.env.example`)
 | Variable | Required | Default / Example | Purpose |
 | --- | --- | --- | --- |
 | `PORT` | No | `5000` | Express API port |
@@ -47,7 +47,7 @@ You need an **Appwrite Cloud** account ([cloud.appwrite.io](https://cloud.appwri
 | `MODERATOR_PASSCODE` | No | `desk2026` | Passcode to unlock Desk Mode |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | — | Optional SMTP email delivery |
 
-### Client (`client/.env` from `client/.env.example`)
+### Client (`app/client/.env` from `app/client/.env.example`)
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
 | `VITE_API_BASE_URL` | No (Prod only) | `""` (uses Vite `/api` proxy in dev) | Deployed backend URL |
@@ -56,10 +56,10 @@ You need an **Appwrite Cloud** account ([cloud.appwrite.io](https://cloud.appwri
 
 ## 4. Package Dependencies
 
-### Root (`package.json`)
+### App Root (`app/package.json`)
 - `concurrently` (`^9.1.2`) — Runs Express API and Vite frontend concurrently in dev
 
-### Backend (`server/package.json`)
+### Backend (`app/server/package.json`)
 - `express` (`^4.21.2`) — REST API & SSE server
 - `node-appwrite` (`^14.1.0`) — Appwrite Server SDK for Databases & Storage
 - `multer` (`^1.4.5-lts.2`) — Multipart image upload parsing
@@ -67,7 +67,7 @@ You need an **Appwrite Cloud** account ([cloud.appwrite.io](https://cloud.appwri
 - `dotenv` (`^16.4.7`) — `.env` loader
 - `nodemailer` (`^10.6.7`) — Optional SMTP email transport
 
-### Frontend (`client/package.json`)
+### Frontend (`app/client/package.json`)
 - `react` (`^19.0.0`) & `react-dom` (`^19.0.0`) — UI framework
 - `lucide-react` (`^0.475.0`) — Icon set
 - `qrcode.react` (`^4.2.0`) — Scannable SVG QR code for Zen Mode
