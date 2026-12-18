@@ -19,7 +19,7 @@ function createInMemoryRepository(seed = []) {
     async listByStatus(status = 'Lost', searchTerm = '', filters = {}) {
       const needle = searchTerm.trim().toLowerCase();
       return [...store.values()]
-        .filter((item) => item.status === status)
+        .filter((item) => (status === 'All' ? true : item.status === status))
         .filter((item) =>
           filters.includeFlagged ? true : item.moderationStatus !== 'flagged'
         )
@@ -353,7 +353,12 @@ test('Full workflow: alerts, report, filter, search ("Keys"), contact, claim, un
     assert.equal(claimBody.item.status, 'Claimed');
     assert.equal(claimBody.item.claimedBy, 'Alex');
 
-    // Analytics check
+    // Analytics check & status=All direct list check
+    const allStatusBody = await fetch(`${baseUrl}/api/items?status=All`).then((r) =>
+      r.json()
+    );
+    assert.equal(allStatusBody.items.length, 2);
+
     const analytics = await fetch(`${baseUrl}/api/items/analytics`).then((r) => r.json());
     assert.equal(analytics.lostCount, 1);
     assert.equal(analytics.claimedCount, 1);

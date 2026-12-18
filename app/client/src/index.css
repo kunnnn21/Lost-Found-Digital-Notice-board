@@ -2288,3 +2288,264 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Direct List View & Grid/List Switcher */
+.view-toggle {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.15rem;
+  gap: 0.15rem;
+}
+
+.view-toggle__btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0.36rem 0.52rem;
+  border-radius: 7px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.view-toggle__btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.list-table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.list-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.list-table th {
+  text-align: left;
+  padding: 0.8rem 0.9rem;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.list-table td {
+  padding: 0.78rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.list-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.list-table tbody tr:hover {
+  background: var(--surface-muted);
+}
+
+.list-row--flagged {
+  opacity: 0.75;
+}
+
+.list-row--stale {
+  background: rgba(217, 119, 6, 0.05);
+}
+
+.list-cell-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 210px;
+}
+
+.list-thumb-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  flex-shrink: 0;
+}
+
+.list-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.list-thumb--empty {
+  display: grid;
+  place-items: center;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.list-item-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.list-item-info strong {
+  font-size: 0.92rem;
+}
+
+.list-item-info span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list-claimed-note {
+  color: var(--claim) !important;
+  font-weight: 600;
+}
+
+.list-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.list-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.list-pill--lost {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.list-pill--claimed {
+  background: rgba(22, 163, 74, 0.16);
+  color: var(--claim);
+}
+
+.list-pill--type {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.list-pill--stale {
+  background: rgba(217, 119, 6, 0.18);
+  color: #b45309;
+}
+
+.list-pill--flagged {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.list-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.list-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  font-size: 0.82rem;
+}
+
+.list-cell-date {
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.list-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 780px) {
+  .list-table thead {
+    display: none;
+  }
+
+  .list-table,
+  .list-table tbody,
+  .list-table tr,
+  .list-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .list-table tr {
+    padding: 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .list-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .list-table td {
+    border-bottom: none;
+    padding: 0.32rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .list-table td::before {
+    content: attr(data-label);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .list-table td.list-cell-item {
+    justify-content: flex-start;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--border);
+    margin-bottom: 0.35rem;
+  }
+
+  .list-table td.list-cell-item::before {
+    display: none;
+  }
+
+  .list-item-info span {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .list-contact {
+    align-items: flex-end;
+    text-align: right;
+  }
+}

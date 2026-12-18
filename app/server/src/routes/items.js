@@ -105,7 +105,8 @@ export function createItemsRouter({
       const q = typeof req.query.q === 'string' ? req.query.q : '';
       const rawStatus =
         typeof req.query.status === 'string' ? req.query.status.trim() : 'Lost';
-      const status = rawStatus === 'Claimed' ? 'Claimed' : 'Lost';
+      const status =
+        rawStatus === 'All' ? 'All' : rawStatus === 'Claimed' ? 'Claimed' : 'Lost';
       const category =
         typeof req.query.category === 'string' ? req.query.category.trim() : 'All';
       const postType =

@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   ClipboardList,
   Home,
+  LayoutGrid,
+  List,
   Monitor,
   Moon,
   Plus,
@@ -41,6 +43,7 @@ import {
 import { AlertsAndActivityTab } from './components/AlertsAndActivityTab.jsx';
 import { HomeLanding } from './components/HomeLanding.jsx';
 import { ItemCard } from './components/ItemCard.jsx';
+import { ItemListView } from './components/ItemListView.jsx';
 import { KioskView } from './components/KioskView.jsx';
 import { ReportItemForm } from './components/ReportItemForm.jsx';
 
@@ -52,6 +55,7 @@ const TABS = {
   HOME: 'home',
   LOST: 'lost',
   CLAIMED: 'claimed',
+  LIST: 'list',
   ALERTS: 'alerts',
   REPORT: 'report',
 };
@@ -96,6 +100,8 @@ export default function App() {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [postTypeFilter, setPostTypeFilter] = useState('All');
   const [dateRangeFilter, setDateRangeFilter] = useState('all');
+  const [listStatusFilter, setListStatusFilter] = useState('All');
+  const [viewMode, setViewMode] = useState('grid');
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -199,7 +205,12 @@ export default function App() {
     }
   }, []);
 
-  const currentStatus = activeTab === TABS.CLAIMED ? 'Claimed' : 'Lost';
+  const currentStatus =
+    activeTab === TABS.LIST
+      ? listStatusFilter
+      : activeTab === TABS.CLAIMED
+        ? 'Claimed'
+        : 'Lost';
 
   const loadItems = useCallback(
     async (query, status, signal) => {
@@ -247,7 +258,13 @@ export default function App() {
   }, [activeTab, loadAlertsAndLogs]);
 
   useEffect(() => {
-    if (activeTab !== TABS.LOST && activeTab !== TABS.CLAIMED) return undefined;
+    if (
+      activeTab !== TABS.LOST &&
+      activeTab !== TABS.CLAIMED &&
+      activeTab !== TABS.LIST
+    ) {
+      return undefined;
+    }
     const controller = new AbortController();
     loadItems(debouncedQuery, currentStatus, controller.signal);
     return () => controller.abort();
@@ -259,7 +276,11 @@ export default function App() {
       if (activeTab === TABS.HOME || isKioskMode) {
         loadOverviewStats();
       }
-      if (activeTab === TABS.LOST || activeTab === TABS.CLAIMED) {
+      if (
+        activeTab === TABS.LOST ||
+        activeTab === TABS.CLAIMED ||
+        activeTab === TABS.LIST
+      ) {
         loadItems(debouncedQuery, currentStatus);
       }
       if (activeTab === TABS.ALERTS) {
@@ -516,6 +537,20 @@ export default function App() {
             <button
               type="button"
               role="tab"
+              aria-selected={activeTab === TABS.LIST}
+              className={`tab-btn ${activeTab === TABS.LIST ? 'tab-btn--active' : ''}`}
+              onClick={() => handleTabChange(TABS.LIST)}
+            >
+              <List size={16} aria-hidden="true" />
+              <span>Direct List</span>
+              {activeTab === TABS.LIST && !isLoading && (
+                <span className="tab-badge">{items.length}</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeTab === TABS.ALERTS}
               className={`tab-btn ${activeTab === TABS.ALERTS ? 'tab-btn--active' : ''}`}
               onClick={() => handleTabChange(TABS.ALERTS)}
@@ -588,9 +623,11 @@ export default function App() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder={
-                    activeTab === TABS.CLAIMED
-                      ? 'Search claimed items (e.g. "Keys", "Library")...'
-                      : 'Search lost items (e.g. "Keys", "Library")...'
+                    activeTab === TABS.LIST
+                      ? 'Search all items (Lost & Claimed)...'
+                      : activeTab === TABS.CLAIMED
+                        ? 'Search claimed items (e.g. "Keys", "Library")...'
+                        : 'Search lost items (e.g. "Keys", "Library")...'
                   }
                   aria-label="Search items"
                 />
@@ -607,6 +644,19 @@ export default function App() {
               </div>
 
               <div className="board-stats">
+                {activeTab === TABS.LIST && (
+                  <select
+                    value={listStatusFilter}
+                    onChange={(e) => setListStatusFilter(e.target.value)}
+                    aria-label="Filter by status"
+                    className="filter-select"
+                  >
+                    <option value="All">All Statuses</option>
+                    <option value="Lost">Lost Only</option>
+                    <option value="Claimed">Claimed Only</option>
+                  </select>
+                )}
+
                 <select
                   value={postTypeFilter}
                   onChange={(e) => setPostTypeFilter(e.target.value)}
@@ -648,6 +698,29 @@ export default function App() {
                   />
                   <span>Refresh</span>
                 </button>
+
+                {activeTab !== TABS.LIST && (
+                  <div className="view-toggle" role="group" aria-label="Layout view">
+                    <button
+                      type="button"
+                      className={`view-toggle__btn ${viewMode === 'grid' ? 'is-active' : ''}`}
+                      onClick={() => setViewMode('grid')}
+                      title="Card grid view"
+                      aria-label="Card grid view"
+                    >
+                      <LayoutGrid size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`view-toggle__btn ${viewMode === 'list' ? 'is-active' : ''}`}
+                      onClick={() => setViewMode('list')}
+                      title="Direct list view"
+                      aria-label="Direct list view"
+                    >
+                      <List size={15} />
+                    </button>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -730,6 +803,19 @@ export default function App() {
                   </button>
                 ) : null}
               </section>
+            ) : activeTab === TABS.LIST || viewMode === 'list' ? (
+              <ItemListView
+                items={items}
+                isModerator={isModerator}
+                onOpenClaim={(target) => setClaimTarget(target)}
+                onUnclaim={handleUnclaim}
+                onOpenContact={(target) => setContactTarget(target)}
+                onOpenLightbox={(target) => setLightboxTarget(target)}
+                onOpenFlyer={(target) => setFlyerTarget(target)}
+                onToggleFlag={handleToggleFlag}
+                onDelete={handleDelete}
+                busyId={busyId}
+              />
             ) : (
               <section
                 className="board-grid"

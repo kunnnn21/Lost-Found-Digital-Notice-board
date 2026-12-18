@@ -170,10 +170,11 @@ export const directAppwriteApi = {
     includeFlagged = false,
   } = {}) {
     const { databases } = getClients();
-    const validStatus = status === 'Claimed' ? 'Claimed' : 'Lost';
+    const validStatus =
+      status === 'All' ? 'All' : status === 'Claimed' ? 'Claimed' : 'Lost';
     const trimmed = query.trim();
     const baseQueries = [
-      Query.equal('status', validStatus),
+      ...(validStatus === 'All' ? [] : [Query.equal('status', validStatus)]),
       Query.orderDesc('$createdAt'),
       Query.limit(100),
     ];

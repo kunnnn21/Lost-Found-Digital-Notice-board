@@ -116,10 +116,11 @@ export class AppwriteItemRepository {
   }
 
   async listByStatus(status = 'Lost', searchTerm = '', filters = {}) {
-    const validStatus = status === 'Claimed' ? 'Claimed' : 'Lost';
+    const validStatus =
+      status === 'All' ? 'All' : status === 'Claimed' ? 'Claimed' : 'Lost';
     const trimmed = searchTerm.trim();
     const baseQueries = [
-      Query.equal('status', validStatus),
+      ...(validStatus === 'All' ? [] : [Query.equal('status', validStatus)]),
       Query.orderDesc('$createdAt'),
       Query.limit(100),
     ];
