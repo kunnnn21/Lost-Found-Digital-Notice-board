@@ -4,6 +4,10 @@
 
 A full-stack, real-time **Lost & Found Digital Notice Board** built with **React (Vite)**, **Node.js + Express**, and **Appwrite** (Databases, Storage, and Account Auth).
 
+Traditional campus and neighborhood lost-and-found workflows rely on physical corkboards, scattered social posts, or manual spreadsheets—making it hard for owners to search active notices or know when an item has already been returned. This project replaces that friction with a centralized digital notice board where finders and owners can post lost or found belongings with photos, search instantly across item names and locations, subscribe to keyword alerts, and verify claims in one click.
+
+Designed for both personal browsers and shared public screens, the application pairs an intuitive multi-tab workspace (**Home**, **Lost Board**, **Claimed Items**, **Alerts & Desk**, and **Report Item**) with a distraction-free **Zen Mode** featuring a scannable QR code and real-time Server-Sent Events (SSE) updates. Privacy-masked contact relays keep personal email addresses protected, while optional Moderator Desk Mode tools allow staff to review 30-day-old notices, moderate posts, print QR flyers, and export records to CSV.
+
 > **Requirements:** See [REQUIREMENTS.md](REQUIREMENTS.md) for full runtime, Appwrite scope, environment variable, and package requirements.
 
 ---
