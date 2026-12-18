@@ -62,7 +62,7 @@ You need an **Appwrite Cloud** account ([cloud.appwrite.io](https://cloud.appwri
 ### Backend (`app/server/package.json`)
 - `express` (`^4.21.2`) — REST API & SSE server
 - `node-appwrite` (`^14.1.0`) — Appwrite Server SDK for Databases & Storage
-- `multer` (`^1.4.5-lts.2`) — Multipart image upload parsing
+- `multer` (`^2.0.0`) — Multipart image upload parsing
 - `cors` (`^2.8.5`) — Cross-origin middleware
 - `dotenv` (`^16.4.7`) — `.env` loader
 - `nodemailer` (`^10.6.7`) — Optional SMTP email transport

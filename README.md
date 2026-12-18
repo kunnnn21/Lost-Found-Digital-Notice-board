@@ -61,6 +61,8 @@ A full-stack, real-time **Lost & Found Digital Notice Board** built with **React
 │   │   │   └── index.js
 │   │   └── tests/items.test.js
 │   └── package.json
+├── .github/workflows/ci.yml # Automated test & build CI pipeline
+├── CONTRIBUTING.md          # Contribution guidelines & PR checklist
 ├── REQUIREMENTS.md          # Complete runtime, Appwrite & dependency requirements
 └── LICENSE                  # MIT License
 ```
@@ -215,6 +217,11 @@ npm run build     # Builds the React frontend into app/client/dist
 ## Deployment
 - **Backend (`app/server/`):** Deploy as a Node Web Service (Render, Railway, or Fly.io) with Root Directory `app/server`, `npm install` / `npm start`, and your `app/server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
 - **Frontend (`app/client/`):** Deploy with Root Directory `app/client` (Vercel or Netlify), `npm run build` (`dist/`), and `VITE_API_BASE_URL` set to your deployed backend URL.
+
+---
+
+## Contributing
+Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ---
 
