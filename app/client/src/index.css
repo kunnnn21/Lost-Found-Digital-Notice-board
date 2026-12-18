@@ -303,6 +303,7 @@ body {
 .board-stats {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.65rem;
 }
 
@@ -318,7 +319,7 @@ body {
 
 .board-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1.25rem;
 }
 
@@ -1168,7 +1169,7 @@ body {
 
 .kiosk-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
   gap: 1.35rem;
 }
 
@@ -2051,5 +2052,239 @@ body {
   .flyer-sheet {
     box-shadow: none !important;
     border-radius: 0 !important;
+  }
+}
+
+/* Mobile Responsive Polish */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.tab-bar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-bar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    position: static;
+  }
+
+  .topbar__inner {
+    padding: 0.8rem 0.95rem;
+    gap: 0.75rem;
+  }
+
+  .brand {
+    gap: 0.65rem;
+  }
+
+  .brand__badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .brand h1 {
+    font-size: 1.08rem;
+  }
+
+  .brand p {
+    font-size: 0.78rem;
+  }
+
+  .topbar__actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .topbar__actions .btn--primary {
+    flex: 1;
+  }
+
+  .tab-bar {
+    padding: 0 0.75rem;
+    gap: 0.15rem;
+  }
+
+  .tab-btn {
+    padding: 0.68rem 0.75rem;
+    font-size: 0.84rem;
+    gap: 0.35rem;
+  }
+
+  .main-content {
+    padding: 1rem 0.9rem 2.25rem;
+    gap: 1rem;
+  }
+
+  .hero-banner {
+    padding: 1.1rem;
+    gap: 1.25rem;
+    border-radius: 14px;
+  }
+
+  .hero-title {
+    font-size: 1.48rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .hero-search {
+    flex-direction: column;
+  }
+
+  .hero-search__input-wrap {
+    flex: none;
+    width: 100%;
+  }
+
+  .hero-search .btn {
+    width: 100%;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    padding: 0.58rem 0.65rem;
+    font-size: 0.84rem;
+  }
+
+  .hero-stats-card {
+    padding: 1rem;
+  }
+
+  .stat-tile {
+    padding: 0.72rem;
+  }
+
+  .stat-tile__value {
+    font-size: 1.35rem;
+  }
+
+  .stat-tile__label {
+    font-size: 0.72rem;
+  }
+
+  .search-box {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .board-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-select {
+    flex: 1 1 120px;
+    font-size: 0.84rem;
+  }
+
+  .pill-btn {
+    padding: 0.32rem 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  .card-actions {
+    flex-wrap: wrap;
+  }
+
+  .card-actions .btn--claim {
+    flex: 1 1 100%;
+  }
+
+  .card-actions .btn--ghost {
+    flex: 1;
+  }
+
+  .report-panel,
+  .panel-card,
+  .modal-card {
+    padding: 1.1rem;
+  }
+
+  .kiosk-callout {
+    padding: 1.1rem;
+  }
+
+  .kiosk-callout__actions {
+    width: 100%;
+  }
+
+  .kiosk-callout__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .kiosk-header {
+    padding: 0.9rem 1rem;
+  }
+
+  .kiosk-header__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .kiosk-clock {
+    border-right: none;
+    align-items: flex-start;
+    padding-right: 0;
+  }
+
+  .kiosk-main {
+    padding: 1rem 0.9rem;
+  }
+
+  .flyer-body {
+    padding: 1.05rem;
+  }
+
+  .flyer-title {
+    font-size: 1.4rem;
+  }
+
+  .flyer-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .inline-form,
+  .signed-in-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toast {
+    left: 0.9rem;
+    right: 0.9rem;
+    bottom: 0.9rem;
+    text-align: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .stat-grid--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-tile--rate {
+    grid-column: span 2;
+  }
+
+  .hero-actions {
+    grid-template-columns: 1fr;
   }
 }
