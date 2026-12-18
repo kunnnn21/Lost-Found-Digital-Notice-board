@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
   "description": "Lost & Found Digital Notice Board MVP using React, Express, Node.js, and Appwrite",
   "scripts": {
     "install:all": "npm install && npm --prefix server install && npm --prefix client install",
