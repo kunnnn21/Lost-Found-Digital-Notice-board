@@ -26,8 +26,9 @@ import {
   fetchCurrentUser,
   fetchHealth,
   fetchItems,
-  getEventsUrl,
+  logoutUser,
   moderateItem,
+  subscribeToUpdates,
   unclaimLostItem,
 } from './api/itemsApi.js';
 import {
@@ -252,9 +253,8 @@ export default function App() {
     return () => controller.abort();
   }, [activeTab, debouncedQuery, currentStatus, loadItems]);
 
-  // Real-time Server-Sent Events sync across open tabs and Kiosk View
+  // Real-time sync across open tabs and Zen Mode (SSE or Appwrite WebSockets)
   useEffect(() => {
-    const source = new EventSource(getEventsUrl());
     const syncActiveView = () => {
       if (activeTab === TABS.HOME || isKioskMode) {
         loadOverviewStats();
@@ -267,19 +267,7 @@ export default function App() {
       }
     };
 
-    const events = [
-      'item_created',
-      'item_claimed',
-      'item_unclaimed',
-      'item_deleted',
-      'item_moderated',
-      'alerts_updated',
-      'activity_logged',
-    ];
-    for (const evt of events) {
-      source.addEventListener(evt, syncActiveView);
-    }
-    return () => source.close();
+    return subscribeToUpdates(syncActiveView);
   }, [
     activeTab,
     isKioskMode,
@@ -803,6 +791,7 @@ export default function App() {
           showToast(`Signed in as ${user.name}.`);
         }}
         onUserSignedOut={() => {
+          logoutUser().catch(() => {});
           localStorage.removeItem(SESSION_STORAGE_KEY);
           setSessionToken('');
           setCurrentUser(null);

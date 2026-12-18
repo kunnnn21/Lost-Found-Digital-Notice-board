@@ -1,14 +1,15 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+import {
+  ITEM_CATEGORIES as DIRECT_CATEGORIES,
+  directAppwriteApi,
+  isDirectAppwriteEnabled,
+} from './directAppwrite.js';
 
-export const ITEM_CATEGORIES = [
-  'Keys',
-  'Electronics',
-  'IDs & Wallets',
-  'Bottles & Gear',
-  'Bags & Clothing',
-  'Other',
-];
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const USE_DIRECT_APPWRITE =
+  isDirectAppwriteEnabled && (!RAW_API_BASE || RAW_API_BASE.includes('appwrite.io'));
+const API_BASE = USE_DIRECT_APPWRITE ? '' : RAW_API_BASE;
 
+export const ITEM_CATEGORIES = DIRECT_CATEGORIES;
 export const POST_TYPES = ['Found', 'Lost'];
 
 async function parseJsonResponse(response) {
@@ -34,21 +35,44 @@ export function getEventsUrl() {
   return `${API_BASE}/api/events`;
 }
 
+export function subscribeToUpdates(onUpdate) {
+  if (USE_DIRECT_APPWRITE) {
+    return directAppwriteApi.subscribeToUpdates(onUpdate);
+  }
+  const source = new EventSource(getEventsUrl());
+  const events = [
+    'item_created',
+    'item_claimed',
+    'item_unclaimed',
+    'item_deleted',
+    'item_moderated',
+    'alerts_updated',
+    'activity_logged',
+  ];
+  for (const evt of events) {
+    source.addEventListener(evt, onUpdate);
+  }
+  return () => source.close();
+}
+
 export async function fetchHealth(signal) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.fetchHealth();
   const response = await fetch(`${API_BASE}/api/health`, { signal });
   return parseJsonResponse(response);
 }
 
-export async function fetchItems({
-  query = '',
-  status = 'Lost',
-  category = 'All',
-  postType = 'All',
-  dateRange = 'all',
-  includeFlagged = false,
-  moderatorToken = '',
-  signal,
-} = {}) {
+export async function fetchItems(options = {}) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.fetchItems(options);
+  const {
+    query = '',
+    status = 'Lost',
+    category = 'All',
+    postType = 'All',
+    dateRange = 'all',
+    includeFlagged = false,
+    moderatorToken = '',
+    signal,
+  } = options;
   const trimmed = query.trim();
   const params = new URLSearchParams();
   if (status && status !== 'Lost') params.set('status', status);
@@ -74,20 +98,23 @@ export async function fetchLostItems(query = '', signal) {
 }
 
 export async function fetchAnalytics(signal) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.fetchAnalytics();
   const response = await fetch(`${API_BASE}/api/items/analytics`, { signal });
   return parseJsonResponse(response);
 }
 
-export async function reportLostItem({
-  itemName,
-  locationFound,
-  contactEmail,
-  postType = 'Found',
-  category = 'Other',
-  description = '',
-  imageFile,
-  sessionToken = '',
-}) {
+export async function reportLostItem(payload) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.reportLostItem(payload);
+  const {
+    itemName,
+    locationFound,
+    contactEmail,
+    postType = 'Found',
+    category = 'Other',
+    description = '',
+    imageFile,
+    sessionToken = '',
+  } = payload;
   const formData = new FormData();
   formData.append('itemName', itemName);
   formData.append('locationFound', locationFound);
@@ -105,10 +132,9 @@ export async function reportLostItem({
   return parseJsonResponse(response);
 }
 
-export async function claimLostItem(
-  itemId,
-  { claimedBy = '', claimerEmail = '', claimNote = '' } = {}
-) {
+export async function claimLostItem(itemId, claimInfo = {}) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.claimLostItem(itemId, claimInfo);
+  const { claimedBy = '', claimerEmail = '', claimNote = '' } = claimInfo;
   const response = await fetch(
     `${API_BASE}/api/items/${encodeURIComponent(itemId)}/claim`,
     {
@@ -121,6 +147,7 @@ export async function claimLostItem(
 }
 
 export async function unclaimLostItem(itemId) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.unclaimLostItem(itemId);
   const response = await fetch(
     `${API_BASE}/api/items/${encodeURIComponent(itemId)}/unclaim`,
     { method: 'PATCH' }
@@ -128,7 +155,9 @@ export async function unclaimLostItem(itemId) {
   return parseJsonResponse(response);
 }
 
-export async function contactItemPoster(itemId, { senderEmail, message }) {
+export async function contactItemPoster(itemId, payload) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.contactItemPoster(itemId, payload);
+  const { senderEmail, message } = payload;
   const response = await fetch(
     `${API_BASE}/api/items/${encodeURIComponent(itemId)}/contact`,
     {
@@ -141,6 +170,7 @@ export async function contactItemPoster(itemId, { senderEmail, message }) {
 }
 
 export async function moderateItem(itemId, moderationStatus, moderatorToken) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.moderateItem(itemId, moderationStatus);
   const response = await fetch(
     `${API_BASE}/api/items/${encodeURIComponent(itemId)}/moderation`,
     {
@@ -156,6 +186,7 @@ export async function moderateItem(itemId, moderationStatus, moderatorToken) {
 }
 
 export async function archiveStaleItems(days = 30, moderatorToken) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.archiveStaleItems(days);
   const response = await fetch(`${API_BASE}/api/items/archive-stale`, {
     method: 'POST',
     headers: {
@@ -168,6 +199,7 @@ export async function archiveStaleItems(days = 30, moderatorToken) {
 }
 
 export async function deleteItem(itemId, moderatorToken) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.deleteItem(itemId);
   const response = await fetch(
     `${API_BASE}/api/items/${encodeURIComponent(itemId)}`,
     {
@@ -179,6 +211,7 @@ export async function deleteItem(itemId, moderatorToken) {
 }
 
 export async function downloadItemsCsv(moderatorToken) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.downloadItemsCsv();
   const response = await fetch(`${API_BASE}/api/items/export.csv`, {
     headers: buildAuthHeaders({ moderatorToken }),
   });
@@ -198,11 +231,14 @@ export async function downloadItemsCsv(moderatorToken) {
 }
 
 export async function fetchAlerts(signal) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.fetchAlerts();
   const response = await fetch(`${API_BASE}/api/alerts`, { signal });
   return parseJsonResponse(response);
 }
 
-export async function createAlert({ keyword, email }) {
+export async function createAlert(payload) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.createAlert(payload);
+  const { keyword, email } = payload;
   const response = await fetch(`${API_BASE}/api/alerts`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -212,6 +248,7 @@ export async function createAlert({ keyword, email }) {
 }
 
 export async function deleteAlert(alertId) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.deleteAlert(alertId);
   const response = await fetch(
     `${API_BASE}/api/alerts/${encodeURIComponent(alertId)}`,
     { method: 'DELETE' }
@@ -220,11 +257,14 @@ export async function deleteAlert(alertId) {
 }
 
 export async function fetchActivityLogs(signal) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.fetchActivityLogs();
   const response = await fetch(`${API_BASE}/api/activity`, { signal });
   return parseJsonResponse(response);
 }
 
-export async function registerUser({ name, email, password }) {
+export async function registerUser(payload) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.registerUser(payload);
+  const { name, email, password } = payload;
   const response = await fetch(`${API_BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -233,7 +273,9 @@ export async function registerUser({ name, email, password }) {
   return parseJsonResponse(response);
 }
 
-export async function loginUser({ email, password }) {
+export async function loginUser(payload) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.loginUser(payload);
+  const { email, password } = payload;
   const response = await fetch(`${API_BASE}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -242,7 +284,15 @@ export async function loginUser({ email, password }) {
   return parseJsonResponse(response);
 }
 
+export async function logoutUser() {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.logoutUser();
+  return undefined;
+}
+
 export async function fetchCurrentUser(sessionToken, moderatorToken) {
+  if (USE_DIRECT_APPWRITE) {
+    return directAppwriteApi.fetchCurrentUser(sessionToken, moderatorToken);
+  }
   const response = await fetch(`${API_BASE}/api/auth/me`, {
     headers: buildAuthHeaders({ sessionToken, moderatorToken }),
   });
@@ -250,6 +300,7 @@ export async function fetchCurrentUser(sessionToken, moderatorToken) {
 }
 
 export async function unlockModerator(passcode) {
+  if (USE_DIRECT_APPWRITE) return directAppwriteApi.unlockModerator(passcode);
   const response = await fetch(`${API_BASE}/api/moderator/unlock`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

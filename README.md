@@ -221,8 +221,8 @@ npm run build     # Builds the React frontend into app/client/dist
 
 ## Deployment
 - **Backend (`app/server/`):** Deploy as a Node Web Service using [render.yaml](render.yaml) (Render, Railway, or Fly.io) with Root Directory `app/server`, `npm install` / `npm start`, and your `app/server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
-- **Frontend (`app/client/` via GitHub Pages):** [.github/workflows/pages.yml](.github/workflows/pages.yml) deploys `app/client/dist` automatically on pushes to `main`. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**, and add `VITE_API_BASE_URL` (your Render backend URL) under **Settings → Secrets and variables → Actions**.
-- **Frontend (`app/client/` via Vercel/Netlify):** Deploy with [app/client/vercel.json](app/client/vercel.json), Root Directory `app/client`, `npm run build` (`dist/`), and `VITE_API_BASE_URL` set to your deployed backend URL.
+- **Frontend (`app/client/` via GitHub Pages — Standalone Appwrite Mode):** [.github/workflows/pages.yml](.github/workflows/pages.yml) deploys `app/client/dist` automatically on pushes to `main`. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**. Then add `VITE_APPWRITE_ENDPOINT` and `VITE_APPWRITE_PROJECT_ID` under **Settings → Secrets and variables → Actions** (no Node server needed), and register your `*.github.io` domain under **Overview → Integrations → Platforms → Web** in the Appwrite Console.
+- **Frontend (`app/client/` with Express Backend):** Deploy `app/server` via [render.yaml](render.yaml), then set `VITE_API_BASE_URL` to your Render backend URL.
 - **Single-Container Docker:** Build and run both frontend and API together from one URL using [Dockerfile](Dockerfile) (`SERVE_STATIC=true`):
   ```bash
   docker build -t lost-and-found .

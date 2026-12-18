@@ -73,19 +73,35 @@ async function ensureIndex(databases, databaseId, collectionId, key, type, attri
 }
 
 async function ensureBucket(storage, bucketId) {
+  const bucketPermissions = [
+    Permission.read(Role.any()),
+    Permission.create(Role.any()),
+    Permission.delete(Role.any()),
+  ];
+  const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
   try {
     await storage.getBucket(bucketId);
-    console.log(`✓ Storage bucket "${bucketId}" already exists.`);
+    await storage.updateBucket(
+      bucketId,
+      'Lost Item Images',
+      bucketPermissions,
+      false,
+      true,
+      5 * 1024 * 1024,
+      allowedExtensions
+    );
+    console.log(`✓ Updated storage bucket "${bucketId}" permissions.`);
   } catch (err) {
     if (err.code !== 404) throw err;
     await storage.createBucket(
       bucketId,
       'Lost Item Images',
-      [Permission.read(Role.any())],
+      bucketPermissions,
       false,
       true,
       5 * 1024 * 1024,
-      ['jpg', 'jpeg', 'png', 'webp', 'gif']
+      allowedExtensions
     );
     console.log(`✓ Created storage bucket "${bucketId}".`);
   }
