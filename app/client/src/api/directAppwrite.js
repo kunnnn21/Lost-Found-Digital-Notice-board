@@ -2,16 +2,20 @@ import { Account, AppwriteException, Client, Databases, ID, Query, Storage } fro
 
 const ENDPOINT = (
   import.meta.env.VITE_APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1'
-).replace(/\/$/, '');
+)
+  .trim()
+  .replace(/\/+$/, '');
 const PROJECT_ID = (import.meta.env.VITE_APPWRITE_PROJECT_ID || '').trim();
-const DATABASE_ID = import.meta.env.VITE_APPWRITE_DATABASE_ID || 'lost_and_found_db';
-const COLLECTION_ID = import.meta.env.VITE_APPWRITE_COLLECTION_ID || 'lost_items';
-const ALERTS_COLLECTION_ID =
-  import.meta.env.VITE_APPWRITE_ALERTS_COLLECTION_ID || 'alert_subscriptions';
-const LOGS_COLLECTION_ID =
-  import.meta.env.VITE_APPWRITE_LOGS_COLLECTION_ID || 'activity_logs';
-const BUCKET_ID = import.meta.env.VITE_APPWRITE_BUCKET_ID || 'lost_item_images';
-const MODERATOR_PASSCODE = import.meta.env.VITE_MODERATOR_PASSCODE || 'desk2026';
+const DATABASE_ID = (import.meta.env.VITE_APPWRITE_DATABASE_ID || 'lost_and_found_db').trim();
+const COLLECTION_ID = (import.meta.env.VITE_APPWRITE_COLLECTION_ID || 'lost_items').trim();
+const ALERTS_COLLECTION_ID = (
+  import.meta.env.VITE_APPWRITE_ALERTS_COLLECTION_ID || 'alert_subscriptions'
+).trim();
+const LOGS_COLLECTION_ID = (
+  import.meta.env.VITE_APPWRITE_LOGS_COLLECTION_ID || 'activity_logs'
+).trim();
+const BUCKET_ID = (import.meta.env.VITE_APPWRITE_BUCKET_ID || 'lost_item_images').trim();
+const MODERATOR_PASSCODE = (import.meta.env.VITE_MODERATOR_PASSCODE || 'desk2026').trim();
 
 export const ITEM_CATEGORIES = [
   'Keys',

@@ -4,7 +4,9 @@ import {
   isDirectAppwriteEnabled,
 } from './directAppwrite.js';
 
-const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
 const USE_DIRECT_APPWRITE =
   isDirectAppwriteEnabled && (!RAW_API_BASE || RAW_API_BASE.includes('appwrite.io'));
 const API_BASE = USE_DIRECT_APPWRITE ? '' : RAW_API_BASE;
