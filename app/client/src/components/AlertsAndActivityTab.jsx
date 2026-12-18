@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Archive,
   Bell,
   BellPlus,
   Download,
@@ -8,7 +9,12 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { createAlert, deleteAlert, downloadItemsCsv } from '../api/itemsApi.js';
+import {
+  archiveStaleItems,
+  createAlert,
+  deleteAlert,
+  downloadItemsCsv,
+} from '../api/itemsApi.js';
 
 function formatLogTime(iso) {
   if (!iso) return '';
@@ -31,6 +37,7 @@ export function AlertsAndActivityTab({
   const [email, setEmail] = useState(currentUser?.email || '');
   const [isSaving, setIsSaving] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isArchiving, setIsArchiving] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubscribe = async (event) => {
@@ -69,6 +76,24 @@ export function AlertsAndActivityTab({
       setError(err.message || 'Could not export CSV.');
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const handleArchiveStale = async () => {
+    setError('');
+    setIsArchiving(true);
+    try {
+      const result = await archiveStaleItems(30, moderatorToken);
+      onAlertsChanged();
+      onNotify(
+        result.archivedCount > 0
+          ? `Archived ${result.archivedCount} notice(s) older than 30 days.`
+          : 'No unclaimed notices older than 30 days to archive.'
+      );
+    } catch (err) {
+      setError(err.message || 'Could not archive stale notices.');
+    } finally {
+      setIsArchiving(false);
     }
   };
 
@@ -175,6 +200,15 @@ export function AlertsAndActivityTab({
               >
                 <Download size={16} aria-hidden="true" />
                 <span>{isExporting ? 'Exporting...' : 'Export All Items (CSV)'}</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={handleArchiveStale}
+                disabled={isArchiving}
+              >
+                <Archive size={16} aria-hidden="true" />
+                <span>{isArchiving ? 'Archiving...' : 'Archive Stale Notices (30d+)'}</span>
               </button>
             </div>
           ) : (

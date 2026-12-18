@@ -375,6 +375,28 @@ export function createItemsRouter({
     }
   });
 
+  router.post('/items/archive-stale', requireConfigured, async (req, res, next) => {
+    try {
+      if (authService && !authService.isModeratorRequest(req)) {
+        return res.status(403).json({ error: 'Moderator passcode required.' });
+      }
+      const days = Number(req.body?.days) || 30;
+      const result = await itemRepository.archiveStaleItems(days);
+      if (result.archivedCount > 0) {
+        await itemRepository
+          .logActivity?.({
+            eventType: 'moderation',
+            message: `Moderator archived ${result.archivedCount} stale notice(s) older than ${days} days.`,
+          })
+          .catch(() => {});
+        realtimeHub?.broadcast('item_moderated', result);
+      }
+      return res.json(result);
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   router.patch('/items/:id/moderation', requireConfigured, async (req, res, next) => {
     try {
       if (authService && !authService.isModeratorRequest(req)) {

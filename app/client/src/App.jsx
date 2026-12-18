@@ -34,6 +34,8 @@ import {
   AuthAndDeskModal,
   ClaimModal,
   ContactModal,
+  ImageLightboxModal,
+  PrintableFlyerModal,
 } from './components/ActionModals.jsx';
 import { AlertsAndActivityTab } from './components/AlertsAndActivityTab.jsx';
 import { HomeLanding } from './components/HomeLanding.jsx';
@@ -59,9 +61,15 @@ function getInitialTheme() {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+function getInitialQueryParam() {
+  if (typeof window === 'undefined') return '';
+  return new URLSearchParams(window.location.search).get('q')?.trim() || '';
+}
+
 export default function App() {
+  const initialQuery = getInitialQueryParam();
   const [theme, setTheme] = useState(getInitialTheme);
-  const [activeTab, setActiveTab] = useState(TABS.HOME);
+  const [activeTab, setActiveTab] = useState(initialQuery ? TABS.LOST : TABS.HOME);
   const [isKioskMode, setIsKioskMode] = useState(false);
 
   const [sessionToken, setSessionToken] = useState(
@@ -82,8 +90,8 @@ export default function App() {
   const [alerts, setAlerts] = useState([]);
   const [activityLogs, setActivityLogs] = useState([]);
 
-  const [searchInput, setSearchInput] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [searchInput, setSearchInput] = useState(initialQuery);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [postTypeFilter, setPostTypeFilter] = useState('All');
   const [dateRangeFilter, setDateRangeFilter] = useState('all');
@@ -94,6 +102,8 @@ export default function App() {
   const [busyId, setBusyId] = useState(null);
   const [claimTarget, setClaimTarget] = useState(null);
   const [contactTarget, setContactTarget] = useState(null);
+  const [lightboxTarget, setLightboxTarget] = useState(null);
+  const [flyerTarget, setFlyerTarget] = useState(null);
 
   const [toast, setToast] = useState('');
   const toastTimerRef = useRef(null);
@@ -381,14 +391,21 @@ export default function App() {
 
   if (isKioskMode) {
     return (
-      <KioskView
-        items={homeLostItems}
-        isLoading={isStatsLoading}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onRefresh={() => loadOverviewStats()}
-        onExit={handleExitKiosk}
-      />
+      <>
+        <KioskView
+          items={homeLostItems}
+          isLoading={isStatsLoading}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onRefresh={() => loadOverviewStats()}
+          onOpenLightbox={(target) => setLightboxTarget(target)}
+          onExit={handleExitKiosk}
+        />
+        <ImageLightboxModal
+          item={lightboxTarget}
+          onClose={() => setLightboxTarget(null)}
+        />
+      </>
     );
   }
 
@@ -742,6 +759,8 @@ export default function App() {
                     onOpenClaim={(target) => setClaimTarget(target)}
                     onUnclaim={handleUnclaim}
                     onOpenContact={(target) => setContactTarget(target)}
+                    onOpenLightbox={(target) => setLightboxTarget(target)}
+                    onOpenFlyer={(target) => setFlyerTarget(target)}
                     onToggleFlag={handleToggleFlag}
                     onDelete={handleDelete}
                     busyId={busyId}
@@ -802,6 +821,16 @@ export default function App() {
           showToast('Moderator Desk Mode locked.');
         }}
         onClose={() => setIsAuthModalOpen(false)}
+      />
+
+      <ImageLightboxModal
+        item={lightboxTarget}
+        onClose={() => setLightboxTarget(null)}
+      />
+
+      <PrintableFlyerModal
+        item={flyerTarget}
+        onClose={() => setFlyerTarget(null)}
       />
 
       {toast && (

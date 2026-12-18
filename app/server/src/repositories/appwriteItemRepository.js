@@ -328,6 +328,20 @@ export class AppwriteItemRepository {
     return mapDocumentToItem(updated);
   }
 
+  async archiveStaleItems(days = 30) {
+    const cutoffMs = Date.now() - Math.max(1, Number(days) || 30) * 24 * 60 * 60 * 1000;
+    const activeLost = await this.listByStatus('Lost', '', { includeFlagged: false });
+    const stale = activeLost.filter((item) => {
+      const createdMs = new Date(item.createdAt).getTime();
+      return !Number.isNaN(createdMs) && createdMs < cutoffMs;
+    });
+
+    await Promise.all(
+      stale.map((item) => this.updateModeration(item.id, 'flagged'))
+    );
+    return { archivedCount: stale.length, archivedIds: stale.map((i) => i.id) };
+  }
+
   async deleteItem(itemId) {
     const existing = await this.databases.getDocument(
       this.databaseId,

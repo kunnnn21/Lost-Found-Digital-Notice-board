@@ -155,6 +155,18 @@ export async function moderateItem(itemId, moderationStatus, moderatorToken) {
   return parseJsonResponse(response);
 }
 
+export async function archiveStaleItems(days = 30, moderatorToken) {
+  const response = await fetch(`${API_BASE}/api/items/archive-stale`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...buildAuthHeaders({ moderatorToken }),
+    },
+    body: JSON.stringify({ days }),
+  });
+  return parseJsonResponse(response);
+}
+
 export async function deleteItem(itemId, moderatorToken) {
   const response = await fetch(
     `${API_BASE}/api/items/${encodeURIComponent(itemId)}`,

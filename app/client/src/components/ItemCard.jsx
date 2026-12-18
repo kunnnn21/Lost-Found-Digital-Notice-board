@@ -5,6 +5,8 @@ import {
   ImageOff,
   Mail,
   MapPin,
+  Maximize2,
+  Printer,
   RotateCcw,
   Tag,
   Trash2,
@@ -23,12 +25,21 @@ function formatTimestamp(isoString) {
   });
 }
 
+function getAgeDays(isoString) {
+  if (!isoString) return 0;
+  const created = new Date(isoString).getTime();
+  if (Number.isNaN(created)) return 0;
+  return Math.floor((Date.now() - created) / (1000 * 60 * 60 * 24));
+}
+
 export function ItemCard({
   item,
   isModerator = false,
   onOpenClaim,
   onUnclaim,
   onOpenContact,
+  onOpenLightbox,
+  onOpenFlyer,
   onToggleFlag,
   onDelete,
   busyId,
@@ -36,18 +47,33 @@ export function ItemCard({
   const imageSrc = resolveImageUrl(item.imageUrl);
   const isClaimed = item.status === 'Claimed';
   const isFlagged = item.moderationStatus === 'flagged';
+  const isStale = !isClaimed && getAgeDays(item.createdAt) >= 30;
   const isBusy = busyId === item.id;
 
   return (
-    <article className={`notice-card ${isFlagged ? 'notice-card--flagged' : ''}`}>
+    <article
+      className={`notice-card ${isFlagged ? 'notice-card--flagged' : ''} ${
+        isStale ? 'notice-card--stale' : ''
+      }`}
+    >
       <div className="notice-card__media">
         {imageSrc ? (
-          <img
-            src={imageSrc}
-            alt={item.itemName}
-            className="notice-card__img"
-            loading="lazy"
-          />
+          <button
+            type="button"
+            className="notice-card__img-btn"
+            onClick={() => onOpenLightbox?.(item)}
+            aria-label={`View full-size photo of ${item.itemName}`}
+          >
+            <img
+              src={imageSrc}
+              alt={item.itemName}
+              className="notice-card__img"
+              loading="lazy"
+            />
+            <span className="zoom-hint" aria-hidden="true">
+              <Maximize2 size={14} />
+            </span>
+          </button>
         ) : (
           <div className="notice-card__placeholder" aria-hidden="true">
             <ImageOff size={28} />
@@ -61,6 +87,11 @@ export function ItemCard({
           <span className={`type-pill ${item.postType === 'Lost' ? 'type-pill--lost' : ''}`}>
             {item.postType === 'Lost' ? 'Lost Report' : 'Found Item'}
           </span>
+          {isStale && (
+            <span className="type-pill type-pill--stale" title="Unclaimed for 30+ days">
+              30+ days old
+            </span>
+          )}
           {isFlagged && <span className="type-pill type-pill--flagged">Flagged</span>}
         </div>
       </div>
@@ -149,6 +180,15 @@ export function ItemCard({
             >
               <Mail size={16} aria-hidden="true" />
               <span>Contact</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => onOpenFlyer?.(item)}
+              title="Print a Lost/Found notice flyer with QR code"
+              aria-label={`Print flyer for ${item.itemName}`}
+            >
+              <Printer size={16} aria-hidden="true" />
             </button>
           </div>
         )}

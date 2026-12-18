@@ -19,6 +19,7 @@ export function KioskView({
   theme,
   onToggleTheme,
   onRefresh,
+  onOpenLightbox,
   onExit,
 }) {
   const [now, setNow] = useState(() => new Date());
@@ -127,7 +128,14 @@ export function KioskView({
                 <article key={item.id} className="kiosk-card">
                   <div className="kiosk-card__media">
                     {imageSrc ? (
-                      <img src={imageSrc} alt={item.itemName} />
+                      <button
+                        type="button"
+                        className="notice-card__img-btn"
+                        onClick={() => onOpenLightbox?.(item)}
+                        aria-label={`View full-size photo of ${item.itemName}`}
+                      >
+                        <img src={imageSrc} alt={item.itemName} />
+                      </button>
                     ) : (
                       <div className="notice-card__placeholder" aria-hidden="true">
                         <ImageOff size={32} />

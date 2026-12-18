@@ -122,6 +122,19 @@ function createInMemoryRepository(seed = []) {
       item.moderationStatus = moderationStatus;
       return item;
     },
+    async archiveStaleItems(days = 30) {
+      const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+      const stale = [...store.values()].filter(
+        (i) =>
+          i.status === 'Lost' &&
+          i.moderationStatus !== 'flagged' &&
+          new Date(i.createdAt).getTime() < cutoff
+      );
+      for (const item of stale) {
+        item.moderationStatus = 'flagged';
+      }
+      return { archivedCount: stale.length, archivedIds: stale.map((i) => i.id) };
+    },
     async deleteItem(id) {
       const item = store.get(id);
       if (!item) {
@@ -352,7 +365,7 @@ test('Full workflow: alerts, report, filter, search ("Keys"), contact, claim, un
     const unclaimBody = await unclaimRes.json();
     assert.equal(unclaimBody.item.status, 'Lost');
 
-    // 7. Moderator unlock + CSV export + delete
+    // 7. Moderator unlock + CSV export + archive stale + delete
     const unauthExport = await fetch(`${baseUrl}/api/items/export.csv`);
     assert.equal(unauthExport.status, 403);
 
@@ -362,6 +375,18 @@ test('Full workflow: alerts, report, filter, search ("Keys"), contact, claim, un
       body: JSON.stringify({ passcode: 'desk2026' }),
     }).then((r) => r.json());
     assert.ok(modUnlock.moderatorToken);
+
+    const archiveRes = await fetch(`${baseUrl}/api/items/archive-stale`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-moderator-token': modUnlock.moderatorToken,
+      },
+      body: JSON.stringify({ days: 30 }),
+    });
+    assert.equal(archiveRes.status, 200);
+    const archiveBody = await archiveRes.json();
+    assert.equal(typeof archiveBody.archivedCount, 'number');
 
     const csvRes = await fetch(`${baseUrl}/api/items/export.csv`, {
       headers: { 'x-moderator-token': modUnlock.moderatorToken },

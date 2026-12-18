@@ -1,9 +1,21 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Lock, Mail, ShieldCheck, User, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  Lock,
+  Mail,
+  MapPin,
+  Printer,
+  ShieldCheck,
+  Tag,
+  User,
+  X,
+} from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   contactItemPoster,
   loginUser,
   registerUser,
+  resolveImageUrl,
   unlockModerator,
 } from '../api/itemsApi.js';
 
@@ -426,5 +438,156 @@ export function AuthAndDeskModal({
         </div>
       </div>
     </ModalFrame>
+  );
+}
+
+export function ImageLightboxModal({ item, onClose }) {
+  useEffect(() => {
+    if (!item) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [item, onClose]);
+
+  if (!item || !item.imageUrl) return null;
+  const imageSrc = resolveImageUrl(item.imageUrl);
+
+  return (
+    <div
+      className="modal-backdrop lightbox-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Photo of ${item.itemName}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="lightbox-card">
+        <button
+          type="button"
+          className="icon-btn lightbox-close"
+          onClick={onClose}
+          aria-label="Close full-size image"
+        >
+          <X size={20} />
+        </button>
+        <img src={imageSrc} alt={item.itemName} className="lightbox-img" />
+        <div className="lightbox-caption">
+          <strong>{item.itemName}</strong>
+          <span>
+            <MapPin size={14} aria-hidden="true" /> {item.locationFound} •{' '}
+            {item.category || 'Other'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PrintableFlyerModal({ item, onClose }) {
+  useEffect(() => {
+    if (!item) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [item, onClose]);
+
+  if (!item) return null;
+
+  const imageSrc = resolveImageUrl(item.imageUrl);
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+  const itemUrl = `${origin}/?q=${encodeURIComponent(item.itemName)}`;
+  const postedDate = item.createdAt
+    ? new Date(item.createdAt).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      })
+    : 'Today';
+
+  return (
+    <div
+      className="modal-backdrop flyer-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Printable flyer for ${item.itemName}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="flyer-dialog">
+        <div className="flyer-toolbar no-print">
+          <h2>Printable Notice Flyer</h2>
+          <div className="flyer-toolbar__actions">
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => window.print()}
+            >
+              <Printer size={15} aria-hidden="true" />
+              <span>Print / Save PDF</span>
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onClose}
+              aria-label="Close flyer preview"
+            >
+              <X size={20} />
+            </button>
+          </div>
+        </div>
+
+        <article className="flyer-sheet">
+          <div className="flyer-banner">
+            {item.postType === 'Lost' ? 'LOST ITEM NOTICE' : 'FOUND ITEM NOTICE'}
+          </div>
+
+          <div className="flyer-body">
+            <h1 className="flyer-title">{item.itemName}</h1>
+
+            <div className="flyer-badges">
+              <span>
+                <Tag size={14} aria-hidden="true" /> {item.category || 'Other'}
+              </span>
+              <span>
+                <MapPin size={14} aria-hidden="true" /> {item.locationFound}
+              </span>
+              <span>Posted {postedDate}</span>
+            </div>
+
+            {imageSrc && (
+              <div className="flyer-photo">
+                <img src={imageSrc} alt={item.itemName} />
+              </div>
+            )}
+
+            {item.description && (
+              <p className="flyer-desc">{item.description}</p>
+            )}
+
+            <div className="flyer-footer">
+              <div className="flyer-contact">
+                <strong>Think this belongs to you or have information?</strong>
+                <p>
+                  Scan the QR code to open this notice online, contact the poster (
+                  {item.contactEmailMasked || item.contactEmail}), or claim it on the
+                  Digital Notice Board.
+                </p>
+              </div>
+              <div className="flyer-qr">
+                <QRCodeSVG value={itemUrl} size={96} includeMargin={false} />
+                <span>Scan to View &amp; Claim</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
   );
 }
