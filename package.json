@@ -1,0 +1,17 @@
+{
+  "name": "lost-and-found-notice-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lost & Found Digital Notice Board MVP using React, Express, Node.js, and Appwrite",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "node ./node_modules/concurrently/dist/bin/concurrently.js -n API,WEB -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "setup:appwrite": "npm --prefix server run setup:appwrite",
+    "test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
