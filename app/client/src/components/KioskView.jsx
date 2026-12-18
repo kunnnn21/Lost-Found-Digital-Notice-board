@@ -50,7 +50,10 @@ export function KioskView({
     month: 'short',
     day: 'numeric',
   });
-  const boardUrl = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+  const boardUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${import.meta.env.BASE_URL || '/'}`
+      : 'http://localhost:5173/';
 
   return (
     <div className="kiosk-shell">

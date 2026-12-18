@@ -500,8 +500,10 @@ export function PrintableFlyerModal({ item, onClose }) {
 
   const imageSrc = resolveImageUrl(item.imageUrl);
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
-  const itemUrl = `${origin}/?q=${encodeURIComponent(item.itemName)}`;
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${import.meta.env.BASE_URL || '/'}`
+      : 'http://localhost:5173/';
+  const itemUrl = `${origin}?q=${encodeURIComponent(item.itemName)}`;
   const postedDate = item.createdAt
     ? new Date(item.createdAt).toLocaleDateString(undefined, {
         year: 'numeric',

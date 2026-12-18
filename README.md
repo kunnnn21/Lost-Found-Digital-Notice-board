@@ -65,8 +65,9 @@ Designed for both personal browsers and shared public screens, the application p
 │   │   │   └── index.js
 │   │   └── tests/items.test.js
 │   └── package.json
-├── .github/workflows/ci.yml # Automated test & build CI pipeline
-├── CONTRIBUTING.md          # Contribution guidelines & PR checklist
+├── .github/workflows/ci.yml    # Automated test & build CI pipeline
+├── .github/workflows/pages.yml # GitHub Pages frontend deployment
+├── CONTRIBUTING.md             # Contribution guidelines & PR checklist
 ├── REQUIREMENTS.md          # Complete runtime, Appwrite & dependency requirements
 └── LICENSE                  # MIT License
 ```
@@ -220,7 +221,8 @@ npm run build     # Builds the React frontend into app/client/dist
 
 ## Deployment
 - **Backend (`app/server/`):** Deploy as a Node Web Service using [render.yaml](render.yaml) (Render, Railway, or Fly.io) with Root Directory `app/server`, `npm install` / `npm start`, and your `app/server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
-- **Frontend (`app/client/`):** Deploy with [app/client/vercel.json](app/client/vercel.json) (Vercel or Netlify), Root Directory `app/client`, `npm run build` (`dist/`), and `VITE_API_BASE_URL` set to your deployed backend URL.
+- **Frontend (`app/client/` via GitHub Pages):** [.github/workflows/pages.yml](.github/workflows/pages.yml) deploys `app/client/dist` automatically on pushes to `main`. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**, and add `VITE_API_BASE_URL` (your Render backend URL) under **Settings → Secrets and variables → Actions**.
+- **Frontend (`app/client/` via Vercel/Netlify):** Deploy with [app/client/vercel.json](app/client/vercel.json), Root Directory `app/client`, `npm run build` (`dist/`), and `VITE_API_BASE_URL` set to your deployed backend URL.
 - **Single-Container Docker:** Build and run both frontend and API together from one URL using [Dockerfile](Dockerfile) (`SERVE_STATIC=true`):
   ```bash
   docker build -t lost-and-found .
