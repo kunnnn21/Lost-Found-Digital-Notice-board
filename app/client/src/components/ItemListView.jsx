@@ -40,7 +40,7 @@ export function ItemListView({
   busyId,
 }) {
   return (
-    <section className="list-table-wrap" aria-label="Items direct list view">
+    <section className="list-table-wrap" aria-label="All notices list view">
       <table className="list-table">
         <thead>
           <tr>

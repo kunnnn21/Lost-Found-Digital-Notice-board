@@ -542,7 +542,7 @@ export default function App() {
               onClick={() => handleTabChange(TABS.LIST)}
             >
               <List size={16} aria-hidden="true" />
-              <span>Direct List</span>
+              <span>All Notices</span>
               {activeTab === TABS.LIST && !isLoading && (
                 <span className="tab-badge">{items.length}</span>
               )}
@@ -663,7 +663,7 @@ export default function App() {
                   aria-label="Filter by notice type"
                   className="filter-select"
                 >
-                  <option value="All">All Notices</option>
+                  <option value="All">All Types</option>
                   <option value="Found">Found Items</option>
                   <option value="Lost">Lost Reports</option>
                 </select>
@@ -714,8 +714,8 @@ export default function App() {
                       type="button"
                       className={`view-toggle__btn ${viewMode === 'list' ? 'is-active' : ''}`}
                       onClick={() => setViewMode('list')}
-                      title="Direct list view"
-                      aria-label="Direct list view"
+                      title="List view"
+                      aria-label="List view"
                     >
                       <List size={15} />
                     </button>
