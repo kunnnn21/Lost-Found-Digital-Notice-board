@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: lost-and-found-api
+    runtime: node
+    rootDir: app/server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: APPWRITE_ENDPOINT
+        sync: false
+      - key: APPWRITE_PROJECT_ID
+        sync: false
+      - key: APPWRITE_API_KEY
+        sync: false
+      - key: APPWRITE_DATABASE_ID
+        value: lost_and_found_db
+      - key: APPWRITE_COLLECTION_ID
+        value: lost_items
+      - key: APPWRITE_BUCKET_ID
+        value: lost_item_images
+      - key: MODERATOR_PASSCODE
+        sync: false

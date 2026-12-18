@@ -215,8 +215,13 @@ npm run build     # Builds the React frontend into app/client/dist
 ---
 
 ## Deployment
-- **Backend (`app/server/`):** Deploy as a Node Web Service (Render, Railway, or Fly.io) with Root Directory `app/server`, `npm install` / `npm start`, and your `app/server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
-- **Frontend (`app/client/`):** Deploy with Root Directory `app/client` (Vercel or Netlify), `npm run build` (`dist/`), and `VITE_API_BASE_URL` set to your deployed backend URL.
+- **Backend (`app/server/`):** Deploy as a Node Web Service using [render.yaml](render.yaml) (Render, Railway, or Fly.io) with Root Directory `app/server`, `npm install` / `npm start`, and your `app/server/.env` variables (`CLIENT_ORIGIN` set to your frontend URL).
+- **Frontend (`app/client/`):** Deploy with [app/client/vercel.json](app/client/vercel.json) (Vercel or Netlify), Root Directory `app/client`, `npm run build` (`dist/`), and `VITE_API_BASE_URL` set to your deployed backend URL.
+- **Single-Container Docker:** Build and run both frontend and API together from one URL using [Dockerfile](Dockerfile) (`SERVE_STATIC=true`):
+  ```bash
+  docker build -t lost-and-found .
+  docker run -p 5000:5000 --env-file app/server/.env lost-and-found
+  ```
 
 ---
 

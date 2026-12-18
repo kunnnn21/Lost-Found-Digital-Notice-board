@@ -1,8 +1,13 @@
 import cors from 'cors';
 import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import multer from 'multer';
 import { createCommunityRouter } from './routes/community.js';
 import { createItemsRouter } from './routes/items.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export function createApp({
   itemRepository,
@@ -13,6 +18,7 @@ export function createApp({
   isSmtpConfigured = false,
   missingAppwriteKeys = [],
   clientOrigin = 'http://localhost:5173',
+  serveStatic = process.env.SERVE_STATIC === 'true',
 }) {
   const app = express();
 
@@ -67,6 +73,18 @@ export function createApp({
       realtimeHub,
     })
   );
+
+  // Optional single-server static frontend serving (used by Docker / single-host deploys)
+  if (serveStatic) {
+    const clientDistDir = path.resolve(__dirname, '../../client/dist');
+    const indexHtmlPath = path.join(clientDistDir, 'index.html');
+    if (fs.existsSync(indexHtmlPath)) {
+      app.use(express.static(clientDistDir));
+      app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+        res.sendFile(indexHtmlPath);
+      });
+    }
+  }
 
   // Centralized error handler including multer upload and Appwrite errors
   app.use((err, _req, res, _next) => {

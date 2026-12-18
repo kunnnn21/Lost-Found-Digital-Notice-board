@@ -407,3 +407,26 @@ test('Full workflow: alerts, report, filter, search ("Keys"), contact, claim, un
     await close();
   }
 });
+
+
+test('serveStatic serves built frontend index.html on non-API routes when enabled', async () => {
+  const repo = createInMemoryRepository();
+  const { baseUrl, close } = await startTestServer({
+    itemRepository: repo,
+    serveStatic: true,
+  });
+
+  try {
+    const htmlRes = await fetch(`${baseUrl}/`);
+    assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.ok(html.includes('<div id="root"></div>'));
+
+    const apiRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(apiRes.status, 200);
+    const health = await apiRes.json();
+    assert.equal(health.ok, true);
+  } finally {
+    await close();
+  }
+});

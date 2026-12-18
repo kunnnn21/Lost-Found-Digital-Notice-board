@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Report
+    url: https://github.com/kunnnn21/lost-and-found-notice-board/blob/main/SECURITY.md
+    about: Please report security issues privately using the instructions in SECURITY.md.
+  - name: Setup & Usage Guide
+    url: https://github.com/kunnnn21/lost-and-found-notice-board/blob/main/README.md
+    about: Read the quick start and step-by-step tutorials before opening a help request.
